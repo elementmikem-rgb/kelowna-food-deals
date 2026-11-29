@@ -19,6 +19,7 @@ import { dayFromSlug, dayLabel } from "@/lib/day-slugs";
 import { categoryFromSlug, categoryPageLabel } from "@/lib/category-slugs";
 import { tagFromSlug, TAG_PAGE_LABELS, type SpecialTag } from "@/lib/special-tags";
 import { getTagPageSlugsForRegion } from "@/lib/tag-pages-data";
+import { getLandingPageCounts, isEmptyCategoryPage } from "@/lib/landing-page-content";
 import { getTownsForRegion, townSlug, type Town } from "@/lib/towns";
 import { getNearbyRegions } from "@/lib/nearby-regions";
 import { getAccessibleVenueIds } from "@/lib/accessibility-data";
@@ -92,9 +93,14 @@ export async function generateMetadata({ params }: SlugPageProps): Promise<Metad
     description = `Happy hours and food/drink specials running today in ${resolved.town.city}: ${resolved.town.venueCount} places, checked regularly and pulled from each venue's own menu, not guessed.`;
   }
 
+  // A category page with nothing in that category on any day stays live but out of Google's index.
+  const empty =
+    resolved.kind === "category" && isEmptyCategoryPage(await getLandingPageCounts(region.id), resolved.category);
+
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
+    robots: empty ? { index: false, follow: true } : undefined,
     alternates: { canonical: `/${region.slug}/${slug}` },
     openGraph: { title, description, url: `/${region.slug}/${slug}`, images: regionOgImages(region.slug) },
   };

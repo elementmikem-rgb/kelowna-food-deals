@@ -1,4 +1,4 @@
-import type { BlogPost } from "./blog-data";
+import { blogCanonicalPath, type BlogPost } from "./blog-data";
 
 // Structured data for blog posts, derived from the post's own HTML so there is one source of
 // truth: the FAQ a reader sees (H3 questions) is exactly the FAQPage markup, and the venues a
@@ -91,7 +91,7 @@ export function buildBlogJsonLd(
       image: `${siteUrl}/icons/icon-512.png`,
       author: org,
       publisher: org,
-      mainEntityOfPage: `${siteUrl}/${region.slug}/blog/${post.slug}`,
+      mainEntityOfPage: `${siteUrl}${blogCanonicalPath(post, region.slug)}`,
     },
   ];
 

@@ -1,5 +1,39 @@
 import { describe, it, expect } from "vitest";
-import { getBlogPost, getBlogPostsForRegion } from "./blog-data";
+import { getBlogPost, getBlogPostsForRegion, blogCanonicalPath, isCanonicalBlogCopy } from "./blog-data";
+import { buildBlogJsonLd } from "./blog-schema";
+
+describe("blogCanonicalPath (one copy of a site-wide post for Google, 2026-11-28)", () => {
+  const siteWide = getBlogPost("how-we-verify-every-special", "red-deer")!;
+  const scoped = getBlogPost("best-wing-nights-kelowna", "kelowna")!;
+
+  it("finds both posts these tests rely on", () => {
+    expect(siteWide).toBeDefined();
+    expect(scoped).toBeDefined();
+  });
+
+  it("points every region's copy of a site-wide post at the Kelowna copy", () => {
+    expect(blogCanonicalPath(siteWide, "red-deer")).toBe("/kelowna/blog/how-we-verify-every-special");
+    expect(blogCanonicalPath(siteWide, "london")).toBe("/kelowna/blog/how-we-verify-every-special");
+    expect(blogCanonicalPath(siteWide, "kelowna")).toBe("/kelowna/blog/how-we-verify-every-special");
+  });
+
+  it("leaves a region-scoped post canonical to its own region", () => {
+    expect(blogCanonicalPath(scoped, "kelowna")).toBe("/kelowna/blog/best-wing-nights-kelowna");
+  });
+
+  it("lists only the canonical copy in the sitemap", () => {
+    expect(isCanonicalBlogCopy(siteWide, "kelowna")).toBe(true);
+    expect(isCanonicalBlogCopy(siteWide, "red-deer")).toBe(false);
+    expect(isCanonicalBlogCopy(scoped, "kelowna")).toBe(true);
+  });
+
+  it("uses the canonical URL in the post's structured data", () => {
+    const ld = buildBlogJsonLd(siteWide, { slug: "red-deer", brandName: "Red Deer Food Deals" }, "https://todaystab.com");
+    const graph = (ld["@graph"] as Array<Record<string, unknown>> | undefined) ?? [ld];
+    const posting = graph.find((n) => n["@type"] === "BlogPosting");
+    expect(posting?.mainEntityOfPage).toBe("https://todaystab.com/kelowna/blog/how-we-verify-every-special");
+  });
+});
 
 describe("getBlogPost", () => {
   it("returns a region-scoped post under its own region", () => {

@@ -1,7 +1,14 @@
 import type { MetadataRoute } from "next";
 import { db, venues, specials, events, regions } from "@/db";
 import { and, eq, isNull, max } from "drizzle-orm";
-import { getBlogPostsForRegion, blogLastModified } from "@/lib/blog-data";
+import { getBlogPostsForRegion, blogLastModified, isCanonicalBlogCopy } from "@/lib/blog-data";
+import {
+  getLandingPageCountsByRegion,
+  isEmptyCategoryPage,
+  isEmptyEventsPage,
+  isEmptyEventTypePage,
+  type LandingPageCounts,
+} from "@/lib/landing-page-content";
 import { selectSitemapVenues } from "@/lib/sitemap-venues";
 import { DAY_SLUGS } from "@/lib/day-slugs";
 import { CATEGORY_SLUGS } from "@/lib/category-slugs";
@@ -30,6 +37,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Beer / wine / cocktail landing pages, only for regions that have enough such specials.
   const tagPagesByRegion = await getTagPageSlugsByRegion(activeRegions.filter((r) => r.language !== "fr").map((r) => r.id));
+
+  // Category and event pages with nothing on them on any day are noindex (lib/landing-page-content.ts),
+  // so they are left out here too.
+  const countsByRegion = await getLandingPageCountsByRegion(activeRegions.map((r) => r.id));
 
   const lastVerifiedRows = await db
     .select({ venueId: specials.venueId, lastVerifiedAt: max(specials.lastVerifiedAt) })
@@ -62,9 +73,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({ url: `${BASE_URL}/${town.slug}`, lastModified: new Date(), changeFrequency: "daily", priority: 0.7 });
     }
 
+    const counts = countsByRegion.get(region.id);
+    const hasContent = (empty: (c: LandingPageCounts) => boolean) => counts !== undefined && !empty(counts);
+
     entries.push(
       { url: BASE_URL, lastModified: new Date(), changeFrequency: "hourly", priority: 1 },
-      { url: `${BASE_URL}/events`, lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 },
+      ...(hasContent(isEmptyEventsPage)
+        ? [{ url: `${BASE_URL}/events`, lastModified: new Date(), changeFrequency: "hourly" as const, priority: 0.8 }]
+        : []),
       // Per-day-of-week and per-category landing pages (e.g. /kelowna/saturday,
       // /kelowna/wing-night) -- built to target long-tail "[region] happy hour
       // [day/category]" searches the single all-days-all-categories home page
@@ -75,7 +91,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "daily" as const,
         priority: 0.7,
       })),
-      ...Object.keys(CATEGORY_SLUGS).map((slug) => ({
+      ...Object.entries(CATEGORY_SLUGS)
+        .filter(([, category]) => hasContent((c) => isEmptyCategoryPage(c, category)))
+        .map(([slug]) => ({
         url: `${BASE_URL}/${slug}`,
         lastModified: new Date(),
         changeFrequency: "daily" as const,
@@ -90,7 +108,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Per-event-type landing pages (e.g. /kelowna/events/trivia) -- same reasoning
       // as the category pages above, targeting "[event type] [region] [day]" searches
       // (autosuggest research 2026-10-01 confirmed real day-specific demand for all three).
-      ...Object.keys(EVENT_TYPE_SLUGS).map((slug) => ({
+      ...Object.entries(EVENT_TYPE_SLUGS)
+        .filter(([, eventType]) => hasContent((c) => isEmptyEventTypePage(c, eventType)))
+        .map(([slug]) => ({
         url: `${BASE_URL}/events/${slug}`,
         lastModified: new Date(),
         changeFrequency: "daily" as const,
@@ -114,7 +134,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
 
-    for (const p of getBlogPostsForRegion(region.slug)) {
+    // A site-wide post renders under every region but only its canonical copy is listed.
+    for (const p of getBlogPostsForRegion(region.slug).filter((post) => isCanonicalBlogCopy(post, region.slug))) {
       entries.push({
         url: `${BASE_URL}/blog/${p.slug}`,
         lastModified: blogLastModified(p),

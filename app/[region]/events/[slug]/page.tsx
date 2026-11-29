@@ -12,6 +12,7 @@ import { FAQSection } from "@/components/FAQSection";
 import { getEffectiveLanguage } from "@/lib/i18n";
 import { buildEventsJsonLd, buildBreadcrumbJsonLd, SITE_URL, regionOgImages } from "@/lib/seo";
 import { eventTypeFromSlug, eventTypePageLabel } from "@/lib/event-type-slugs";
+import { getLandingPageCounts, isEmptyEventTypePage } from "@/lib/landing-page-content";
 
 // Same reasoning as app/[region]/[slug]/page.tsx -- per-region correctness
 // requires the request's own domain, which forces dynamic rendering.
@@ -33,9 +34,13 @@ export async function generateMetadata({ params }: EventTypeSlugPageProps): Prom
   const title = `${areaName} ${label} Nights`;
   const description = `${label} happening at ${areaName} bars and restaurants, by day of the week -- checked and verified, not a stale calendar.`;
 
+  // No events of this type on any day (or one-off in the next 3 weeks): live, but out of Google's index.
+  const empty = isEmptyEventTypePage(await getLandingPageCounts(region.id), eventType);
+
   return {
     title,
     description,
+    robots: empty ? { index: false, follow: true } : undefined,
     alternates: { canonical: `/${region.slug}/events/${slug}` },
     openGraph: { title, description, url: `/${region.slug}/events/${slug}`, images: regionOgImages(region.slug) },
   };

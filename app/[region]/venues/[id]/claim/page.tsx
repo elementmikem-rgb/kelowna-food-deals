@@ -17,8 +17,10 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const venue = await getVenueById(Number(id));
-  if (!venue) return { title: "Venue not found" };
-  return { title: `Claim ${venue.name}` };
+  // A sign-up form for owners, near-identical for every venue: nothing for search to show.
+  const robots = { index: false, follow: true };
+  if (!venue) return { title: "Venue not found", robots };
+  return { title: `Claim ${venue.name}`, robots };
 }
 
 export default async function ClaimVenuePage({ params }: PageProps) {

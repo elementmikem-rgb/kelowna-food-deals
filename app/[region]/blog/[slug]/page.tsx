@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { regionOgImages } from "@/lib/seo";
 import type { Metadata } from "next";
-import { getBlogPost } from "@/lib/blog-data";
+import { getBlogPost, blogCanonicalPath } from "@/lib/blog-data";
 import { buildBlogJsonLd } from "@/lib/blog-schema";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const region = await getCurrentRegion();
   const post = getBlogPost(slug, region.slug);
   if (!post) return { title: "Post not found" };
-  const url = `/${region.slug}/blog/${post.slug}`;
+  const url = blogCanonicalPath(post, region.slug);
   return {
     title: post.title,
     description: post.metaDescription,

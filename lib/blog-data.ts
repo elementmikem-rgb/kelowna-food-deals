@@ -2633,6 +2633,22 @@ function isVisibleInRegion(post: BlogPost, regionSlug: string): boolean {
   return post.regions === undefined || post.regions.includes(regionSlug);
 }
 
+// A region-agnostic post (no `regions`) still renders under every region's /blog so visitors never
+// leave their region, but Google must see ONE copy. Until 2026-11-28 each of the ~98 copies declared
+// itself canonical and all were in the sitemap; Search Console listed them as "Crawled - currently
+// not indexed". Every copy now points its canonical here, and only this copy goes in the sitemap.
+export const SITE_WIDE_POST_HOME_REGION = "kelowna";
+
+export function blogCanonicalPath(post: BlogPost, regionSlug: string): string {
+  const home = post.regions === undefined ? SITE_WIDE_POST_HOME_REGION : regionSlug;
+  return `/${home}/blog/${post.slug}`;
+}
+
+// Whether this region's copy of the post belongs in the sitemap (only the canonical copy does).
+export function isCanonicalBlogCopy(post: BlogPost, regionSlug: string): boolean {
+  return blogCanonicalPath(post, regionSlug) === `/${regionSlug}/blog/${post.slug}`;
+}
+
 export function getBlogPost(slug: string, regionSlug: string): BlogPost | undefined {
   const post = BLOG_POSTS.find((p) => p.slug === slug);
   if (!post || !isVisibleInRegion(post, regionSlug)) return undefined;

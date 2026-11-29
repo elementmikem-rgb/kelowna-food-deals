@@ -9,6 +9,7 @@ import { TipJar } from "@/components/TipJar";
 import { SubmitEventCTA } from "@/components/SubmitEventCTA";
 import { FAQSection } from "@/components/FAQSection";
 import { getEffectiveLanguage } from "@/lib/i18n";
+import { getLandingPageCounts, isEmptyEventsPage } from "@/lib/landing-page-content";
 import { buildEventsJsonLd, buildBreadcrumbJsonLd, SITE_URL, regionOgImages } from "@/lib/seo";
 
 // Per-region correctness requires the request's own domain (getCurrentRegion),
@@ -20,9 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const areaName = areaNameFromBrand(region.brandName);
   const title = `${areaName} Live Music & Events Tonight`;
   const description = `Live music, trivia, karaoke, and sports nights happening at ${areaName} bars and restaurants -- checked and verified, not a stale calendar.`;
+  // No events at all in this region: the page stays live but out of Google's index.
+  const empty = isEmptyEventsPage(await getLandingPageCounts(region.id));
   return {
     title,
     description,
+    robots: empty ? { index: false, follow: true } : undefined,
     alternates: { canonical: `/${region.slug}/events` },
     openGraph: { title, description, url: `/${region.slug}/events`, images: regionOgImages(region.slug) },
   };
