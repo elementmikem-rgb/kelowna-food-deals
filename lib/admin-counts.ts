@@ -1,7 +1,7 @@
 import { db, submissions, venueClaimRequests, inboundEmails, venues, bookings } from "@/db";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { getFlaggedSpecials, getFlaggedEvents } from "./flagged-data";
-import { getRecentlyFailingVenues } from "./scrape-health";
+import { getRecentlyFailingVenues, splitFailingVenues } from "./scrape-health";
 import { regionScopeCondition } from "./admin-region";
 
 // Cheap, count-only queries for the admin nav badges -- deliberately not reusing
@@ -67,7 +67,7 @@ export async function getAdminNavCounts(regionIds: number[] | "all"): Promise<{
     pendingClaims: claimRow?.n ?? 0,
     unreadInbox: inboxRow?.n ?? 0,
     flaggedCount: flaggedSpecials.length + flaggedEvents.length,
-    scrapeHealthCount: failingVenues.length,
+    scrapeHealthCount: splitFailingVenues(failingVenues).broken.length,
     pendingBookings: bookingRow?.n ?? 0,
   };
 }

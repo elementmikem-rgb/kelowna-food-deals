@@ -16,7 +16,9 @@ import { sendWeeklyDigests } from "@/lib/weekly-digest";
 import { weeklyDigestsEnabled } from "@/lib/weekly-digest-switch";
 import { normalizeText, hashText } from "./hash";
 import { syncBookings } from "./booking-sync";
-import { extractVenueContent, truncatePageText } from "./extract";
+import { charsPastCutoff, extractVenueContent, MAX_PAGE_CHARS, truncatePageText } from "./extract";
+import { describeIncompleteFetch, isIncompleteNote } from "./reconcile-guard";
+import { orderPagesForCutoff } from "./page-order";
 import {
   submitExtractionBatch,
   pollBatchStatus,
@@ -32,6 +34,7 @@ import { eq, sql } from "drizzle-orm";
 import {
   getActiveVenues,
   getLastContentHash,
+  getLastScrapeRunError,
   logScrapeRun,
   markVenueStillCurrent,
   replaceVenueSpecials,
@@ -168,7 +171,7 @@ async function fetchAllPages(
   urls: string[],
   useBrowser: boolean
 ): Promise<{ combinedText: string; errors: string[]; tokensUsed: number }> {
-  const parts: string[] = [];
+  const parts: { url: string; text: string }[] = [];
   const errors: string[] = [];
   let tokensUsed = 0;
   for (const url of urls) {
@@ -183,9 +186,14 @@ async function fetchAllPages(
         `[${url}] fetched only ${result.text.trim().length} char(s) -- likely a JS-rendered widget/embed this plain fetch can't see through (e.g. a third-party ordering platform or Canva-style menu viewer)`
       );
     }
-    parts.push(`=== PAGE: ${url} ===\n${result.text}`);
+    parts.push({ url, text: result.text });
   }
-  return { combinedText: parts.join("\n\n"), errors, tokensUsed };
+  // Over the cutoff, the deals and menu pages go first so they are the part that gets read
+  // (cron/page-order.ts). Under it the stored order is kept, so content hashes don't change.
+  const combinedText = orderPagesForCutoff(parts, MAX_PAGE_CHARS)
+    .map((p) => `=== PAGE: ${p.url} ===\n${p.text}`)
+    .join("\n\n");
+  return { combinedText, errors, tokensUsed };
 }
 
 export async function processVenue(
@@ -260,6 +268,9 @@ export async function processVenue(
   const normalized = normalizeText(combinedText);
   const hash = hashText(normalized);
   const previousHash = await getLastContentHash(venue.id);
+  // Set when a page failed or the text runs past the cutoff: add and refresh, archive nothing,
+  // and log the note so the venue shows on the scrape-health page (cron/reconcile-guard.ts).
+  const incompleteNote = describeIncompleteFetch(errors, charsPastCutoff(normalized));
   // Every scraped page's own URL, joined -- kept as one string since
   // specials/events/menuItems are still reconciled per-venue in one batch,
   // not per-page (see replaceVenueSpecials et al.), so there's no single
@@ -280,7 +291,7 @@ export async function processVenue(
       cacheCreationTokens: 0,
       cacheReadTokens: 0,
       outputTokens: 0,
-      error: null,
+      error: incompleteNote,
     });
     console.log(`[${venue.name}] unchanged, skipped extraction`);
     return { tokensUsed: fetchTokens };
@@ -303,7 +314,10 @@ export async function processVenue(
     const { specials, events, menuItems, openingHours, tokensUsed, cacheCreationTokens, cacheReadTokens, outputTokens } =
       await extractVenueContent(normalized, includeMenuItems);
     tokensSpent += tokensUsed;
-    const { held } = await replaceVenueSpecials(venue.id, regionId, sourceUrl, specials);
+    const { held, heldDrop } = await replaceVenueSpecials(venue.id, regionId, sourceUrl, specials, {
+      archiveMissing: incompleteNote === null,
+      previousRunError: await getLastScrapeRunError(venue.id),
+    });
     if (held) {
       // Empty extraction against a venue with live specials: nothing was archived, and the
       // hash is NOT recorded (null) so tomorrow retries instead of "unchanged, skipped".
@@ -320,12 +334,13 @@ export async function processVenue(
       console.warn(`[${venue.name}] extraction returned 0 specials but venue has active ones; held, nothing archived`);
       return { tokensUsed: tokensSpent };
     }
-    await replaceVenueEvents(venue.id, regionId, sourceUrl, events);
+    await replaceVenueEvents(venue.id, regionId, sourceUrl, events, { archiveMissing: incompleteNote === null });
     // Only touch menu items when this call actually asked for them -- passing an
     // empty array here when menu items were deliberately skipped would make
     // replaceVenueMenuItems's reconciliation logic archive every existing menu
-    // item for this venue, as if the venue had removed its whole menu.
-    if (includeMenuItems) {
+    // item for this venue, as if the venue had removed its whole menu. Skipped too
+    // when the page text was incomplete, for the same reason.
+    if (includeMenuItems && incompleteNote === null) {
       await replaceVenueMenuItems(venue.id, sourceUrl, menuItems);
     }
     // Hours are a bonus: a failure here must never fail the venue's night or hide its spend.
@@ -334,15 +349,18 @@ export async function processVenue(
     } catch (err) {
       console.warn(`[${venue.name}] could not save opening hours: ${err instanceof Error ? err.message : String(err)}`);
     }
+    if (heldDrop) console.warn(`[${venue.name}] ${heldDrop}`);
+    if (incompleteNote) console.warn(`[${venue.name}] ${incompleteNote}`);
     await logScrapeRun({
       venueId: venue.id,
-      contentHash: hash,
+      // A held drop leaves the hash null so the next run extracts again and can confirm it.
+      contentHash: heldDrop ? null : hash,
       changed: true,
       tokensUsed: tokensSpent,
       cacheCreationTokens,
       cacheReadTokens,
       outputTokens,
-      error: null,
+      error: heldDrop ?? incompleteNote,
     });
     console.log(
       `[${venue.name}] changed, extracted ${specials.length} special(s), ${events.length} event(s), ` +
@@ -403,6 +421,7 @@ interface QueuedBatchItem {
   contentHash: string;
   sourceUrl: string;
   fetchTokens: number;
+  fetchNote: string | null;
 }
 
 async function fetchVenueForBatch(
@@ -485,6 +504,8 @@ async function fetchVenueForBatch(
   const hash = hashText(normalized);
   const previousHash = await getLastContentHash(venue.id);
   const sourceUrl = urls.join(", ");
+  // See processVenue: incomplete text adds and refreshes but archives nothing.
+  const incompleteNote = describeIncompleteFetch(errors, charsPastCutoff(normalized));
 
   if (previousHash === hash) {
     await markVenueStillCurrent(venue.id);
@@ -496,7 +517,7 @@ async function fetchVenueForBatch(
       cacheCreationTokens: 0,
       cacheReadTokens: 0,
       outputTokens: 0,
-      error: null,
+      error: incompleteNote,
     });
     console.log(`[${venue.name}] unchanged, skipped extraction`);
     return { kind: "logged", tokensUsed: fetchTokens };
@@ -531,6 +552,7 @@ async function fetchVenueForBatch(
       contentHash: hash,
       sourceUrl,
       fetchTokens,
+      fetchNote: incompleteNote,
     },
   };
 }
@@ -575,8 +597,15 @@ async function applyBatchItemResult(
   // again on every later run, crashing the cron on startup until the batch itself
   // expires on Anthropic's side (~29 days). Caught here, the one bad item is marked
   // failed and every other venue in the batch still applies normally.
+  let heldDrop: string | null = null;
   try {
-    const { held } = await replaceVenueSpecials(item.venueId, item.regionId, item.sourceUrl, specials);
+    const archiveMissing = !isIncompleteNote(item.fetchNote);
+    const result = await replaceVenueSpecials(item.venueId, item.regionId, item.sourceUrl, specials, {
+      archiveMissing,
+      previousRunError: await getLastScrapeRunError(item.venueId),
+    });
+    const held = result.held;
+    heldDrop = result.heldDrop;
     if (held) {
       // See the sync path in processVenue: hold, archive nothing, leave the hash null so
       // the next run re-extracts.
@@ -594,12 +623,13 @@ async function applyBatchItemResult(
       await markExtractionBatchItemDone(item.id, "applied");
       return;
     }
-    await replaceVenueEvents(item.venueId, item.regionId, item.sourceUrl, events);
+    await replaceVenueEvents(item.venueId, item.regionId, item.sourceUrl, events, { archiveMissing });
     // Only touch menu items when this call actually asked for them -- passing an empty
     // array here when menu items were deliberately skipped would make
     // replaceVenueMenuItems's reconciliation logic archive every existing menu item for
-    // this venue, as if the venue had removed its whole menu.
-    if (item.includeMenuItems) {
+    // this venue, as if the venue had removed its whole menu. Skipped too when the page
+    // text was incomplete, for the same reason.
+    if (item.includeMenuItems && archiveMissing) {
       await replaceVenueMenuItems(item.venueId, item.sourceUrl, menuItems);
     }
     // Hours are a bonus: a failure saving them must not fail the item's other results.
@@ -624,15 +654,17 @@ async function applyBatchItemResult(
     await markExtractionBatchItemDone(item.id, "failed", message.slice(0, 2000));
     return;
   }
+  if (heldDrop) console.warn(`[venue ${item.venueId}] ${heldDrop}`);
   await logScrapeRun({
     venueId: item.venueId,
-    contentHash: item.contentHash,
+    // A held drop leaves the hash null so the next run extracts again and can confirm it.
+    contentHash: heldDrop ? null : item.contentHash,
     changed: true,
     tokensUsed: tokensSpent,
     cacheCreationTokens: outcome.cacheCreationTokens,
     cacheReadTokens: outcome.cacheReadTokens,
     outputTokens: outcome.outputTokens,
-    error: null,
+    error: heldDrop ?? item.fetchNote,
   });
   console.log(
     `[venue ${item.venueId}] batch applied: ${specials.length} special(s), ${events.length} event(s), ` +
@@ -894,6 +926,7 @@ async function runScrapeCycle() {
             includeMenuItems: q.includeMenuItems,
             fetchTokens: q.fetchTokens,
             pageTextHaystack: q.haystack,
+            fetchNote: q.fetchNote,
           }))
         );
         console.log(`Batch ${anthropicBatchId} submitted for region ${region.slug}.`);

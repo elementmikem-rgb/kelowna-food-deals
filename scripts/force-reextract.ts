@@ -92,17 +92,21 @@ async function main() {
       try {
         const { specials, events, tokensUsed, cacheCreationTokens, cacheReadTokens, outputTokens } =
           await extractVenueContent(normalized, true);
-        await replaceVenueSpecials(venue.id, region.id, url, specials);
-        await replaceVenueEvents(venue.id, region.id, url, events);
+        // Same guards as the nightly cron: a held empty extraction or held big drop archives
+        // nothing and leaves the hash unrecorded so the next run looks again.
+        const { held, heldDrop } = await replaceVenueSpecials(venue.id, region.id, url, specials);
+        if (!held) await replaceVenueEvents(venue.id, region.id, url, events);
+        const holdNote = held ? "held: empty extraction for a venue with active specials, nothing archived" : heldDrop;
+        if (holdNote) console.warn(`[${venue.name}] ${holdNote}`);
         await logScrapeRun({
           venueId: venue.id,
-          contentHash: hash,
+          contentHash: holdNote ? null : hash,
           changed: true,
           tokensUsed,
           cacheCreationTokens,
           cacheReadTokens,
           outputTokens,
-          error: null,
+          error: holdNote,
         });
         totalTokens += tokensUsed;
         ok++;

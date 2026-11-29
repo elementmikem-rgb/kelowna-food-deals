@@ -2,6 +2,7 @@ import { db, venues, specials, events, regions, scrapeRuns } from "@/db";
 import { eq, and, isNull, isNotNull, notInArray, sql, desc, gt } from "drizzle-orm";
 import { regionScopeCondition } from "@/lib/admin-region";
 import { estimateCostUsd, HAIKU_5_5_CUTOVER_AT } from "@/lib/anthropic-pricing";
+import { isIncompleteNote } from "@/cron/reconcile-guard";
 
 // A venue manually confirmed to have nothing promotional isn't checked again
 // for this long -- long enough to stop the same dive bar resurfacing every
@@ -122,6 +123,16 @@ export async function getRecentlyFailingVenues(regionIds: number[] | "all"): Pro
       lastError: stripAnsiCodes(r.error!),
       lastRanAt: r.ranAt,
     }));
+}
+
+// A run whose page text was incomplete (a page failed to load, or text past the cutoff) still
+// saved what it could and archived nothing, so it is not a broken venue: it is a link to fix.
+// Listed separately so dead pages (earls.ca/menu/ 404, 2026-11) are easy to find.
+export function splitFailingVenues(list: FailingVenue[]): { broken: FailingVenue[]; incompletePages: FailingVenue[] } {
+  const broken: FailingVenue[] = [];
+  const incompletePages: FailingVenue[] = [];
+  for (const v of list) (isIncompleteNote(v.lastError) ? incompletePages : broken).push(v);
+  return { broken, incompletePages };
 }
 
 export interface DailyCronSpend {

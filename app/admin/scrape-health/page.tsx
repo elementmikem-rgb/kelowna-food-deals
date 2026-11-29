@@ -2,6 +2,8 @@ import { AdminShell } from "@/components/AdminShell";
 import {
   getZeroListingVenues,
   getRecentlyFailingVenues,
+  splitFailingVenues,
+  type FailingVenue,
   getCronSpend,
   ZERO_LISTING_RECHECK_DAYS,
 } from "@/lib/scrape-health";
@@ -15,6 +17,25 @@ function formatUsd(n: number): string {
   return n.toLocaleString("en-CA", { style: "currency", currency: "USD" });
 }
 
+function FailingVenueList({ venues }: { venues: FailingVenue[] }) {
+  return (
+    <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface">
+      {venues.map((v) => (
+        <li key={v.id} className="p-3 flex flex-col gap-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-foreground">{v.name}</span>
+            <span className="text-[11px] text-muted-2 uppercase tracking-wide">{v.regionSlug}</span>
+          </div>
+          <span className="text-xs text-stale font-mono-tabular break-all">{v.lastError}</span>
+          <span className="text-[11px] text-muted-2">
+            Last attempted {v.lastRanAt.toLocaleString("en-CA", { timeZone: "America/Vancouver" })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function AdminScrapeHealthPage() {
   const { regionIds } = await getSelectedAdminScope();
   const [zeroListingVenues, failingVenues, cronSpend, drift] = await Promise.all([
@@ -24,6 +45,7 @@ export default async function AdminScrapeHealthPage() {
     getRegionDrift(),
   ]);
   const driftInfo = describeDrift(drift);
+  const { broken, incompletePages } = splitFailingVenues(failingVenues);
 
   return (
     <AdminShell active="scrapeHealth" maxWidth="max-w-2xl">
@@ -90,29 +112,32 @@ export default async function AdminScrapeHealthPage() {
 
       <div className="flex flex-col gap-2 mt-4">
         <h2 className="font-display text-xl text-foreground">
-          Recently failing ({failingVenues.length})
+          Recently failing ({broken.length})
         </h2>
         <p className="text-sm text-muted">
-          Venues whose most recent scrape (last 3 days) errored -- a genuine problem worth checking,
-          not just a thin site.
+          Venues whose most recent scrape (last 3 days) errored or was held -- a genuine problem worth
+          checking, not just a thin site.
         </p>
-        {failingVenues.length === 0 ? (
+        {broken.length === 0 ? (
           <p className="text-sm text-muted-2">No venues failing right now.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface">
-            {failingVenues.map((v) => (
-              <li key={v.id} className="p-3 flex flex-col gap-0.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-foreground">{v.name}</span>
-                  <span className="text-[11px] text-muted-2 uppercase tracking-wide">{v.regionSlug}</span>
-                </div>
-                <span className="text-xs text-stale font-mono-tabular">{v.lastError}</span>
-                <span className="text-[11px] text-muted-2">
-                  Last attempted {v.lastRanAt.toLocaleString("en-CA", { timeZone: "America/Vancouver" })}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <FailingVenueList venues={broken} />
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2 mt-4">
+        <h2 className="font-display text-xl text-foreground">
+          Pages that did not load ({incompletePages.length})
+        </h2>
+        <p className="text-sm text-muted">
+          One of the venue&apos;s pages failed (often a dead link) or its text ran past the cutoff. The
+          scrape kept the venue&apos;s existing deals and archived nothing. Fix or remove the link
+          shown so the deals on that page can be checked again.
+        </p>
+        {incompletePages.length === 0 ? (
+          <p className="text-sm text-muted-2">Every page loaded.</p>
+        ) : (
+          <FailingVenueList venues={incompletePages} />
         )}
       </div>
 

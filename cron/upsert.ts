@@ -4,6 +4,7 @@ import type { ExtractedSpecial, ExtractedEvent, ExtractedMenuItem } from "./extr
 import { pacificTodayISODate } from "@/lib/time";
 import { specialIdentityKey, eventIdentityKey } from "@/lib/archived-match";
 import { shouldHoldEmptyExtraction } from "./wipe-guard";
+import { bigDropMessage, shouldHoldBigDrop } from "./reconcile-guard";
 import type { OpeningHours } from "@/lib/opening-hours";
 
 function menuItemIdentityKey(m: {
@@ -62,12 +63,19 @@ export async function markVenueStillCurrent(venueId: number): Promise<void> {
 // that content must NOT come back to life as a new active row just because
 // this scrape's extraction still finds it. Only content cron itself archived
 // (superseded by a later version) is eligible to be reinserted if it recurs.
+//
+// options.archiveMissing false (the page text was incomplete, see cron/reconcile-guard.ts):
+// matched rows are refreshed and new ones inserted, nothing is archived.
+// options.previousRunError: the venue's last scrape run error, for the big-drop hold. When the
+// drop is held, heldDrop carries the message to log and the caller must not record the hash.
 export async function replaceVenueSpecials(
   venueId: number,
   regionId: number,
   sourceUrl: string,
-  extracted: ExtractedSpecial[]
-): Promise<{ held: boolean }> {
+  extracted: ExtractedSpecial[],
+  options: { archiveMissing?: boolean; previousRunError?: string | null } = {}
+): Promise<{ held: boolean; heldDrop: string | null }> {
+  const archiveMissing = options.archiveMissing ?? true;
   const now = new Date();
   return db.transaction(async (tx) => {
     const existing = await tx
@@ -83,7 +91,7 @@ export async function replaceVenueSpecials(
     // Wipe-to-zero guard, see cron/wipe-guard.ts. The caller must not record the content hash
     // when held is true, or tomorrow's "unchanged" skip would freeze the doubt in place.
     if (shouldHoldEmptyExtraction(existing.length, extracted.length)) {
-      return { held: true };
+      return { held: true, heldDrop: null };
     }
     const suppressed = await tx
       .select()
@@ -134,7 +142,12 @@ export async function replaceVenueSpecials(
       }
     }
 
-    const toArchiveIds = existing.filter((r) => !keptIds.has(r.id)).map((r) => r.id);
+    const missingIds = existing.filter((r) => !keptIds.has(r.id)).map((r) => r.id);
+    let heldDrop: string | null = null;
+    if (archiveMissing && shouldHoldBigDrop(existing.length, missingIds.length, options.previousRunError ?? null)) {
+      heldDrop = bigDropMessage(existing.length, missingIds.length);
+    }
+    const toArchiveIds = archiveMissing && heldDrop === null ? missingIds : [];
     if (toArchiveIds.length > 0) {
       await tx.update(specials).set({ archivedAt: now }).where(inArray(specials.id, toArchiveIds));
     }
@@ -159,18 +172,21 @@ export async function replaceVenueSpecials(
         }))
       );
     }
-    return { held: false };
+    return { held: false, heldDrop };
   });
 }
 
 // Same reconciliation approach as replaceVenueSpecials -- see comment there,
 // including the archivedManually suppression rule.
+// options.archiveMissing false: incomplete page text, add and refresh only.
 export async function replaceVenueEvents(
   venueId: number,
   regionId: number,
   sourceUrl: string,
-  extracted: ExtractedEvent[]
+  extracted: ExtractedEvent[],
+  options: { archiveMissing?: boolean } = {}
 ): Promise<void> {
+  const archiveMissing = options.archiveMissing ?? true;
   const now = new Date();
   await db.transaction(async (tx) => {
     const existing = await tx
@@ -228,7 +244,7 @@ export async function replaceVenueEvents(
       }
     }
 
-    const toArchiveIds = existing.filter((r) => !keptIds.has(r.id)).map((r) => r.id);
+    const toArchiveIds = archiveMissing ? existing.filter((r) => !keptIds.has(r.id)).map((r) => r.id) : [];
     if (toArchiveIds.length > 0) {
       await tx.update(events).set({ archivedAt: now }).where(inArray(events.id, toArchiveIds));
     }
@@ -427,6 +443,18 @@ export async function getActiveVenues(regionId: number) {
   return rows;
 }
 
+// The error on the venue's most recent scrape run (null if it succeeded or never ran), for the
+// big-drop hold in cron/reconcile-guard.ts.
+export async function getLastScrapeRunError(venueId: number): Promise<string | null> {
+  const rows = await db
+    .select({ error: scrapeRuns.error })
+    .from(scrapeRuns)
+    .where(eq(scrapeRuns.venueId, venueId))
+    .orderBy(desc(scrapeRuns.ranAt))
+    .limit(1);
+  return rows[0]?.error ?? null;
+}
+
 export async function getLastContentHash(venueId: number): Promise<string | null> {
   const rows = await db
     .select({ contentHash: scrapeRuns.contentHash })
@@ -468,6 +496,9 @@ export interface PendingBatchItem {
   includeMenuItems: boolean;
   fetchTokens: number;
   pageTextHaystack: string;
+  // Set when the page text was incomplete (cron/reconcile-guard.ts). Stored in the item's
+  // error column at submit time; markExtractionBatchItemDone overwrites it once applied.
+  fetchNote: string | null;
 }
 
 export interface PendingBatch {
@@ -500,6 +531,7 @@ export async function getPendingExtractionBatches(): Promise<PendingBatch[]> {
       includeMenuItems: extractionBatchItems.includeMenuItems,
       fetchTokens: extractionBatchItems.fetchTokens,
       pageTextHaystack: extractionBatchItems.pageTextHaystack,
+      fetchNote: extractionBatchItems.error,
     })
     .from(extractionBatchItems)
     .where(
@@ -541,6 +573,7 @@ export async function createExtractionBatch(
           includeMenuItems: item.includeMenuItems,
           fetchTokens: item.fetchTokens,
           pageTextHaystack: item.pageTextHaystack,
+          error: item.fetchNote,
         }))
       );
     }

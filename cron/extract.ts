@@ -292,8 +292,13 @@ export interface ExtractionOutcome {
 // the exact same failure mode ½/1-2 fixed above, just for a whole language
 // instead of one symbol. "2-for-1"/"2 pour 1" added too since neither the
 // English nor French version was covered by "bogo"/"buy one" alone.
+// Happy hour wording added 2026-11-29: a venue's happy hour listed with times and no price
+// ("Hali Hour 2 to 5 pm · 9 pm to close" at Moxies, "happy hour (2pm-5pm)", Quebec's "3@7")
+// is a real deal, but none of the words above matched it, so it was dropped -- 214 such
+// drops in the Nov 23-28 cron logs. The N à M / N@M form is limited to afternoon-to-evening
+// hours so a "brunch 10 à 2" time range doesn't count.
 const DISCOUNT_SIGNAL =
-  /(\$|%|½|\b1\/2\b|\boff\b|\bfree\b|\bhalf\b|\bbogo\b|\bbuy one\b|\bdiscount(ed)?\b|\bdeal\b|\b2[\s-]?(for|pour)[\s-]?1\b|\bgratuit(e|s|es)?\b|\brabais\b|\br[ée]duit(e|s|es)?\b|\br[ée]duction\b|\bmoiti[ée] prix\b|\baubaine\b|\bsp[ée]cial\b|\bpromo(tion)?\b)/i;
+  /(\$|%|½|\b1\/2\b|\boff\b|\bfree\b|\bhalf\b|\bbogo\b|\bbuy one\b|\bdiscount(ed)?\b|\bdeal\b|\b2[\s-]?(for|pour)[\s-]?1\b|\bgratuit(e|s|es)?\b|\brabais\b|\br[ée]duit(e|s|es)?\b|\br[ée]duction\b|\bmoiti[ée] prix\b|\baubaine\b|\bsp[ée]cial\b|\bpromo(tion)?\b|\bhappy[\s-]*hours?\b|\b(hali|power|social|aperitivo|ap[ée]ro)[\s-]*hours?\b|\baperitivo\b|\bheure joyeuse\b|\bcinq [àa] sept\b|\b[2-6]\s?(@|à)\s?[5-9]\b(?!\s*(personnes?|convives|invit[ée]s?|places?|jours?|nuits?|ans|mois|semaines?|people|guests|days|nights|years|weeks)\b))/i;
 
 // Seen live on Fox'n Hounds Pub (2026-10-26): the page lists "MONDAY 1/2 PRICE CHICKEN WINGS
 // (3PM-CLOSE)" and, on the next line, "$1 OFF <beer> PINTS". The model quoted
@@ -330,7 +335,10 @@ function evidenceContainsPrice(quote: string, priceCents: number): boolean {
   if (cents === 0) forms.push(`${whole}`); // 500 -> "5" (covers "$5")
   if (cents % 10 === 0) forms.push(`${whole}\\.${cents / 10}`); // 1250 -> "12.5"
   // Boundaries on both sides so "$5" isn't satisfied by "$50" or "$15.00".
-  return new RegExp(`(?<![\\d.])\\$?\\s?(?:${forms.join("|")})(?![\\d])`).test(quote);
+  if (new RegExp(`(?<![\\d.])\\$?\\s?(?:${forms.join("|")})(?![\\d])`).test(quote)) return true;
+  // Under a dollar, pages write "69 cent wings", "75¢" or "50 cents" (2026-11 logs: "69 cent
+  // wings all day!" was dropped because only "$0.69" matched).
+  return whole === 0 && new RegExp(`(?<![\\d.])${cents}\\s?(?:¢|cents?\\b)`).test(quote);
 }
 
 // Raised from 20000 to accommodate several of a venue's pages concatenated
@@ -338,7 +346,7 @@ function evidenceContainsPrice(quote: string, priceCents: number): boolean {
 // comfortably fits this, and the per-page truncation risk this guards
 // against (see the warning below) matters more now that one truncated
 // batch can silently drop a whole extra page, not just the tail of one.
-const MAX_PAGE_CHARS = 60000;
+export const MAX_PAGE_CHARS = 60000;
 
 // Anthropic's tool-use `tool_choice: "tool"` forces a call to this tool but
 // does not strictly enforce its input_schema server-side, so the model can
@@ -355,13 +363,18 @@ const MALFORMED_OUTPUT_MAX_ATTEMPTS = 2;
 // whitespace-collapsed haystack verification checks evidence_quote against -- shared by
 // both the sync extraction path and the batch submit/apply paths so they truncate and
 // verify identically.
+// How much of the page text the extraction will not see (0 when it all fits).
+export function charsPastCutoff(pageText: string): number {
+  return Math.max(0, pageText.length - MAX_PAGE_CHARS);
+}
+
 export function truncatePageText(pageText: string): { truncated: string; haystack: string } {
   if (pageText.length > MAX_PAGE_CHARS) {
     // The caller archives every active special/event before inserting this
     // extraction's results, so anything past the cutoff silently disappears
     // from the live site as if the venue had cancelled it.
     console.warn(
-      `page text truncated at ${MAX_PAGE_CHARS} chars: ${pageText.length - MAX_PAGE_CHARS} character(s) dropped — specials/events past the cutoff will be archived as if removed`
+      `page text truncated at ${MAX_PAGE_CHARS} chars: ${pageText.length - MAX_PAGE_CHARS} character(s) dropped — nothing will be archived this run (cron/reconcile-guard.ts)`
     );
   }
   const truncated = pageText.slice(0, MAX_PAGE_CHARS);
@@ -566,6 +579,20 @@ export interface VerifiedExtraction {
 // tool_use input, drops anything malformed, and drops anything whose evidence_quote isn't
 // a real verbatim substring of the source text (or whose claimed price isn't actually in
 // that quote) -- the anti-hallucination check this whole extraction pipeline depends on.
+// Zod's error.message is multi-line JSON, and Railway logs one line per line, so the cron logs
+// showed only "dropped malformed special: [" (427 times in Nov 23-28) with no way to tell why.
+// One line: which fields failed, and the item's title if it has one.
+function describeSchemaIssues(error: { issues: { path: PropertyKey[]; message: string }[] }, raw: unknown): string {
+  const title =
+    raw && typeof raw === "object" && "title" in raw && typeof (raw as { title: unknown }).title === "string"
+      ? `"${(raw as { title: string }).title.slice(0, 80)}" `
+      : raw && typeof raw === "object" && "name" in raw && typeof (raw as { name: unknown }).name === "string"
+        ? `"${(raw as { name: string }).name.slice(0, 80)}" `
+        : "";
+  const issues = error.issues.map((i) => `${i.path.map(String).join(".") || "(item)"}: ${i.message}`).join("; ");
+  return `${title}${issues}`.replace(/\s+/g, " ").slice(0, 500);
+}
+
 export function verifyExtraction(toolInput: unknown, haystack: string): VerifiedExtraction {
   const parsed = extractionResultSchema.safeParse(toolInput);
   if (!parsed.success) {
@@ -577,7 +604,7 @@ export function verifyExtraction(toolInput: unknown, haystack: string): Verified
   for (const raw of extractionData.specials) {
     const specialParsed = extractedSpecialSchema.safeParse(raw);
     if (!specialParsed.success) {
-      console.warn(`dropped malformed special: ${specialParsed.error.message}`);
+      console.warn(`dropped malformed special: ${describeSchemaIssues(specialParsed.error, raw)}`);
       continue;
     }
     const s = specialParsed.data;
@@ -629,7 +656,7 @@ export function verifyExtraction(toolInput: unknown, haystack: string): Verified
   for (const raw of extractionData.events) {
     const eventParsed = extractedEventSchema.safeParse(raw);
     if (!eventParsed.success) {
-      console.warn(`dropped malformed event: ${eventParsed.error.message}`);
+      console.warn(`dropped malformed event: ${describeSchemaIssues(eventParsed.error, raw)}`);
       continue;
     }
     const e = eventParsed.data;
@@ -655,7 +682,7 @@ export function verifyExtraction(toolInput: unknown, haystack: string): Verified
   for (const raw of extractionData.menu_items) {
     const itemParsed = extractedMenuItemSchema.safeParse(raw);
     if (!itemParsed.success) {
-      console.warn(`dropped malformed menu item: ${itemParsed.error.message}`);
+      console.warn(`dropped malformed menu item: ${describeSchemaIssues(itemParsed.error, raw)}`);
       continue;
     }
     const m = itemParsed.data;
