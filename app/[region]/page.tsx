@@ -19,6 +19,8 @@ import { HomeIntroCallout } from "@/components/HomeIntroCallout";
 import { PushOptIn } from "@/components/PushOptIn";
 import { RegionChatBox } from "@/components/RegionChatBox";
 import { buildSpecialsJsonLd } from "@/lib/seo";
+import { VenueDirectory } from "@/components/VenueDirectory";
+import { getLiveVenues } from "@/lib/live-venues";
 import { t, getEffectiveLanguage } from "@/lib/i18n";
 import { todayDowInRegion } from "@/lib/time";
 
@@ -33,7 +35,7 @@ export default async function Home() {
   const lang = await getEffectiveLanguage(region);
   const { timezone, province } = await getRegionContext(region);
   const today = todayDowInRegion(timezone);
-  const [specials, categorySponsors, areas, towns, nearby, tagPages, accessibleVenueIds] = await Promise.all([
+  const [specials, categorySponsors, areas, towns, nearby, tagPages, accessibleVenueIds, liveVenues] = await Promise.all([
     getSpecialsWithVenueForDay(region.id, today),
     getActiveCategorySponsors([region.id]),
     getActiveVenueCities(region.id),
@@ -41,6 +43,7 @@ export default async function Home() {
     getNearbyRegions(region),
     region.language === "fr" ? Promise.resolve([]) : getTagPageSlugsForRegion(region.id),
     getAccessibleVenueIds(region.id),
+    getLiveVenues(region.id),
   ]);
 
   const jsonLd = buildSpecialsJsonLd(specials, region.brandName, timezone, province.code);
@@ -86,6 +89,7 @@ export default async function Home() {
       />
       <GuideLinks links={getGuideLinks(region.slug, { kind: "home" })} lang={lang} />
       <AreaLinks regionSlug={region.slug} regionBrand={region.brandName} towns={towns} nearby={nearby} lang={lang} />
+      <VenueDirectory regionSlug={region.slug} areaName={areaNameFromBrand(region.brandName)} venues={liveVenues} lang={lang} />
       <AboutSection brandName={region.brandName} areas={areas} regionSlug={region.slug} lang={lang} tagPages={tagPages} />
       <FAQSection lang={lang} />
       <SiteFooter />

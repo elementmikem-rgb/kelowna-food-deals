@@ -24,6 +24,10 @@ import { getTownsForRegion, townSlug, type Town } from "@/lib/towns";
 import { getNearbyRegions } from "@/lib/nearby-regions";
 import { getAccessibleVenueIds } from "@/lib/accessibility-data";
 import type { SpecialCategory } from "@/db/schema";
+import { getLiveVenues } from "@/lib/live-venues";
+import { isSmallRegion } from "@/lib/region-size";
+import { shouldLeadWithDayDeals, showsOnDayLedBoard } from "@/lib/day-focus";
+import { DaySummary } from "@/components/DaySummary";
 
 // Same per-request region resolution as the home page (app/[region]/page.tsx)
 // -- getCurrentRegion() reads the x-region-id header proxy.ts sets from the
@@ -93,14 +97,17 @@ export async function generateMetadata({ params }: SlugPageProps): Promise<Metad
     description = `Happy hours and food/drink specials running today in ${resolved.town.city}: ${resolved.town.venueCount} places, checked regularly and pulled from each venue's own menu, not guessed.`;
   }
 
-  // A category page with nothing in that category on any day stays live but out of Google's index.
-  const empty =
-    resolved.kind === "category" && isEmptyCategoryPage(await getLandingPageCounts(region.id), resolved.category);
+  // Two kinds of page stay live but out of Google's index: weekday and category pages in a small
+  // region, and a category page with nothing in that category on any day.
+  const hidden =
+    ((resolved.kind === "day" || resolved.kind === "category") &&
+      isSmallRegion((await getLiveVenues(region.id)).length)) ||
+    (resolved.kind === "category" && isEmptyCategoryPage(await getLandingPageCounts(region.id), resolved.category));
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    robots: empty ? { index: false, follow: true } : undefined,
+    robots: hidden ? { index: false, follow: true } : undefined,
     alternates: { canonical: `/${region.slug}/${slug}` },
     openGraph: { title, description, url: `/${region.slug}/${slug}`, images: regionOgImages(region.slug) },
   };
@@ -145,19 +152,24 @@ export default async function SlugPage({ params }: SlugPageProps) {
   // the page is about.
   const dayToLoad = resolved.kind === "day" ? resolved.dow : todayDowInRegion(timezone);
   const areaName = areaNameFromBrand(region.brandName);
-  const [specials, categorySponsors, towns, nearby, accessibleVenueIds] = await Promise.all([
+  const [specials, categorySponsors, towns, nearby, accessibleVenueIds, liveVenues] = await Promise.all([
     getSpecialsWithVenueForDay(region.id, dayToLoad),
     getActiveCategorySponsors([region.id]),
     getTownsForRegion(region.id, region.slug, areaName),
     getNearbyRegions(region),
     getAccessibleVenueIds(region.id),
+    resolved.kind === "day" ? getLiveVenues(region.id) : Promise.resolve([]),
   ]);
+  // Weekday pages in large regions open on that day's own deals (lib/day-focus.ts).
+  const dayLed = resolved.kind === "day" && !isSmallRegion(liveVenues.length) && shouldLeadWithDayDeals(specials, resolved.dow);
 
   // A town page's structured data lists only that town's specials.
   const pageSpecials =
     resolved.kind === "town"
       ? specials.filter((s) => townSlug(s.venueCity ?? "") === resolved.town.slug)
-      : specials;
+      : dayLed
+        ? specials.filter((s) => showsOnDayLedBoard(s, dayToLoad))
+        : specials;
   const dow = resolved.kind === "day" ? resolved.dow : undefined;
   const jsonLd = buildSpecialsJsonLd(pageSpecials, region.brandName, timezone, province.code, dow);
 
@@ -204,7 +216,10 @@ export default async function SlugPage({ params }: SlugPageProps) {
         <p className="text-sm text-muted -mt-2">{townIntro(resolved.town, townVenueNames, region.brandName, lang)}</p>
       )}
 
+      {dayLed && <DaySummary specials={specials} day={dayToLoad} areaName={areaName} regionSlug={region.slug} lang={lang} />}
+
       <SpecialsBoard
+        leadWithDayDeals={dayLed}
         specials={specials}
         categorySponsors={categorySponsors}
         timezone={timezone}

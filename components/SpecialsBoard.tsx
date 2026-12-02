@@ -19,6 +19,7 @@ import { FilterSheet } from "./FilterSheet";
 import { filterText, type WhenMode } from "@/lib/board-filters";
 import { tagSpecial, isLateNight, UNDER_10_CENTS, SPECIAL_TAGS, TAG_LABELS, type SpecialTag } from "@/lib/special-tags";
 import { liveStatus, nowMinutesInRegion, statusRank } from "@/lib/live-status";
+import { shouldLeadWithDayDeals, showsOnDayLedBoard } from "@/lib/day-focus";
 
 // Leaflet reads `window`/`document` at module load, so it can never run during
 // Next.js's server render -- ssr:false defers loading the whole map bundle
@@ -68,6 +69,7 @@ export function SpecialsBoard({
   regionLat = null,
   regionLng = null,
   accessibleVenueIds = [],
+  leadWithDayDeals = false,
 }: {
   specials: SpecialWithVenue[];
   categorySponsors?: CategorySponsor[];
@@ -97,6 +99,9 @@ export function SpecialsBoard({
   regionLng?: number | null;
   // Venues with a visitor-confirmed accessibility note (lib/accessibility.ts); drives the "Access" filter.
   accessibleVenueIds?: number[];
+  // Weekday pages in large regions: open on the chosen day's own deals, with a button to add the
+  // every-day ones (lib/day-focus.ts).
+  leadWithDayDeals?: boolean;
 }) {
   const tr = t(lang);
   // The page is served from an ISR cache that can be an evening old, so the day baked
@@ -269,13 +274,25 @@ export function SpecialsBoard({
     return m;
   }, [allSpecials]);
 
+  const [showEveryDay, setShowEveryDay] = useState(false);
+  // A day with only a handful of its own deals shows everything, as other pages do. So does a search:
+  // a venue with only every-day deals must still be findable.
+  const searching = venueQuery.trim() !== "";
+  const dayLed = useMemo(() => leadWithDayDeals && shouldLeadWithDayDeals(allSpecials, selectedDay), [leadWithDayDeals, allSpecials, selectedDay]);
+  const onSelectedDay = useMemo(
+    () => (sp: SpecialWithVenue) =>
+      dayLed && !showEveryDay && !searching ? showsOnDayLedBoard(sp, selectedDay) : sp.dayOfWeek === null || sp.dayOfWeek === selectedDay,
+    [dayLed, showEveryDay, searching, selectedDay]
+  );
+  const everyDayCount = useMemo(() => allSpecials.filter((sp) => !sp.isMonthly && sp.dayOfWeek === null).length, [allSpecials]);
+
   // What is on the chosen day, before the what/when chips narrow it: drives which chips are worth showing.
   const dayPool = useMemo(
     () =>
       allSpecials.filter(
-        (sp) => !sp.isMonthly && (sp.dayOfWeek === null || sp.dayOfWeek === selectedDay) && (selectedCity === "all" || sp.venueCity === selectedCity)
+        (sp) => !sp.isMonthly && onSelectedDay(sp) && (selectedCity === "all" || sp.venueCity === selectedCity)
       ),
-    [allSpecials, selectedDay, selectedCity]
+    [allSpecials, onSelectedDay, selectedCity]
   );
   const chipCounts = useMemo(() => {
     const tags = Object.fromEntries(SPECIAL_TAGS.map((t) => [t, 0])) as Record<SpecialTag, number>;
@@ -300,7 +317,7 @@ export function SpecialsBoard({
   const filtered = useMemo(() => {
     return allSpecials
       .filter((s) => !s.isMonthly)
-      .filter((s) => s.dayOfWeek === null || s.dayOfWeek === selectedDay)
+      .filter(onSelectedDay)
       .filter((s) => selectedCategory === "all" || s.category === selectedCategory)
       .filter((s) => selectedTag === "all" || (tagsById.get(s.id) ?? []).includes(selectedTag))
       .filter((s) => !under10 || (s.priceCents !== null && s.priceCents <= UNDER_10_CENTS))
@@ -341,7 +358,7 @@ export function SpecialsBoard({
         if (timeDiff !== 0) return timeDiff;
         return freshnessDiff;
       });
-  }, [allSpecials, selectedDay, selectedCategory, selectedTag, under10, late, accessibleOnly, accessibleSet, when, clock, tagsById, selectedCity, normalizedQuery]);
+  }, [allSpecials, onSelectedDay, selectedCategory, selectedTag, under10, late, accessibleOnly, accessibleSet, when, clock, tagsById, selectedCity, normalizedQuery]);
 
   const grouped = useMemo(() => {
     const groups = groupByVenue(filtered);
@@ -545,6 +562,23 @@ export function SpecialsBoard({
           {tr.tip.nudge}
         </a>
       </p>
+
+      {dayLed && !searching && everyDayCount > 0 && loadingDay !== selectedDay && (
+        <button
+          type="button"
+          onClick={() => setShowEveryDay((v) => !v)}
+          aria-pressed={showEveryDay}
+          className="self-start rounded-full border border-accent bg-accent/10 px-4 py-1.5 text-sm text-foreground"
+        >
+          {lang === "fr"
+            ? showEveryDay
+              ? "Masquer les offres de tous les jours"
+              : `Afficher aussi les offres de tous les jours (${everyDayCount})`
+            : showEveryDay
+              ? "Hide every-day deals"
+              : `Show every-day deals too (${everyDayCount})`}
+        </button>
+      )}
 
       {/* List/Map toggle -- defaults to List (unchanged existing behaviour) so
           nothing about the page visitors already use changes unless they opt in. */}
