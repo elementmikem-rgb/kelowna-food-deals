@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { mergedVenuePath } from "@/lib/merged-venue-path";
 import type { Metadata } from "next";
 import { getVenueById } from "@/lib/venues-data";
 import { getCurrentRegion, getRegionById } from "@/lib/regions";
@@ -30,7 +31,11 @@ export default async function ClaimVenuePage({ params }: PageProps) {
 
   const region = await getCurrentRegion();
   const venue = await getVenueById(venueId);
-  if (!venue) notFound();
+  if (!venue) {
+    const keptPath = await mergedVenuePath(venueId);
+    if (keptPath) permanentRedirect(keptPath);
+    notFound();
+  }
   if (venue.regionId !== region.id) {
     // Same exception as the venue page: only repair a link we emailed to this exact address.
     const routing = decideVenueRegionRouting({

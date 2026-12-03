@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { mergedVenuePath } from "@/lib/merged-venue-path";
 import type { Metadata } from "next";
 import {
   getVenueById,
@@ -149,7 +150,11 @@ export default async function VenuePage({ params }: PageProps) {
   // could still reach another region's venue page directly. The one exception: if we emailed
   // this venue a link to THIS address and the venue was moved to another region afterwards,
   // send the visitor to its current page instead of a dead link (see lib/legacy-region-link.ts).
-  if (!venue) notFound();
+  if (!venue) {
+    const keptPath = await mergedVenuePath(venueId);
+    if (keptPath) permanentRedirect(keptPath);
+    notFound();
+  }
   if (venue.regionId !== region.id) {
     const routing = decideVenueRegionRouting({
       venueRegionId: venue.regionId,

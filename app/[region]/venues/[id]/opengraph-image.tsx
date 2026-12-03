@@ -1,7 +1,8 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { ImageResponse } from "next/og";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { mergedVenuePath } from "@/lib/merged-venue-path";
 import { getRegionById } from "@/lib/regions";
 import { getVenueById, getVenueSpecials, getVenueCardPhoto } from "@/lib/venues-data";
 import { pickCardDeal, truncateForCard, venueNameFontSize, cityFromBrand } from "@/lib/venue-card";
@@ -35,7 +36,11 @@ export default async function Image({ params }: { params: Promise<{ region: stri
   if (!Number.isInteger(venueId)) notFound();
 
   const venue = await getVenueById(venueId);
-  if (!venue) notFound();
+  if (!venue) {
+    const keptPath = await mergedVenuePath(venueId);
+    if (keptPath) permanentRedirect(`${keptPath}/opengraph-image`);
+    notFound();
+  }
   const region = await getRegionById(venue.regionId);
   if (!region) notFound();
 
