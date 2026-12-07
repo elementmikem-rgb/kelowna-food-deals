@@ -16,6 +16,7 @@ import { sendWeeklyDigests } from "@/lib/weekly-digest";
 import { weeklyDigestsEnabled } from "@/lib/weekly-digest-switch";
 import { normalizeText, hashText } from "./hash";
 import { syncBookings } from "./booking-sync";
+import { pingChangedPages } from "@/lib/indexnow";
 import { charsPastCutoff, extractVenueContent, MAX_PAGE_CHARS, truncatePageText } from "./extract";
 import { describeIncompleteFetch, isIncompleteNote } from "./reconcile-guard";
 import { orderPagesForCutoff } from "./page-order";
@@ -814,6 +815,7 @@ async function main() {
 }
 
 async function runScrapeCycle() {
+  const runStartedAt = new Date();
   if (!CRON_REGIONS_FILTER && !CRON_ALLOW_FULL_SWEEP) {
     throw new Error(
       "Refusing to run an unscoped full-platform cron.\n" +
@@ -1108,6 +1110,14 @@ async function runScrapeCycle() {
     console.log(`Bookings: activated ${activated} booking(s) starting today`);
   } catch (err) {
     console.error("Booking sync failed:", err instanceof Error ? err.message : err);
+  }
+
+  // Last, so everything above is already live. A failure here is only logged.
+  try {
+    const { submitted, status } = await withTimeout(pingChangedPages(runStartedAt), 5 * 60_000, "IndexNow ping");
+    console.log(`IndexNow: submitted ${submitted} changed page(s)` + (status ? `, status ${status}` : ""));
+  } catch (err) {
+    console.error("IndexNow ping failed:", err instanceof Error ? err.message : err);
   }
 
   // NOT a failing exit: hitting the token ceiling is an expected, deliberate
