@@ -84,6 +84,8 @@ export function isCandidate(
   } catch {
     return false;
   }
+  // Only web pages: "javascript:void(0)" and "mailto:" links carry menu-like text too.
+  if (u.protocol !== "http:" && u.protocol !== "https:") return false;
   if (requireSameOrigin && u.origin !== origin) return false;
   if (SKIP_DOMAINS.test(u.href)) return false;
   if (!KEYWORD_RE.test(u.pathname) && !KEYWORD_RE.test(linkText)) return false;

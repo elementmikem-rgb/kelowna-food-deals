@@ -2,7 +2,8 @@ import { db, specials, events, menuItems, scrapeRuns, venues, extractionBatches,
 import { and, desc, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { ExtractedSpecial, ExtractedEvent, ExtractedMenuItem } from "./extract";
 import { pacificTodayISODate } from "@/lib/time";
-import { specialIdentityKey, eventIdentityKey } from "@/lib/archived-match";
+import { eventIdentityKey } from "@/lib/archived-match";
+import { matchScore, matchSpecials } from "@/lib/deal-match";
 import { shouldHoldEmptyExtraction } from "./wipe-guard";
 import { bigDropMessage, shouldHoldBigDrop } from "./reconcile-guard";
 import type { OpeningHours } from "@/lib/opening-hours";
@@ -104,38 +105,44 @@ export async function replaceVenueSpecials(
         )
       );
 
-    const existingByKey = new Map<string, (typeof existing)[number][]>();
-    for (const row of existing) {
-      const key = specialIdentityKey(row);
-      const list = existingByKey.get(key);
-      if (list) list.push(row);
-      else existingByKey.set(key, [row]);
-    }
-    const suppressedKeys = new Set(suppressed.map((row) => specialIdentityKey(row)));
+    // A row someone paid for or the venue confirmed is the one to keep when several match.
+    const ranked = [...existing].sort(
+      (a, b) => Number(!!(b.boostedUntil || b.venueConfirmedAt)) - Number(!!(a.boostedUntil || a.venueConfirmedAt)) || a.id - b.id
+    );
+    const incoming = extracted.map((s) => ({
+      title: s.title,
+      description: s.description,
+      priceCents: s.price_cents,
+      dayOfWeek: s.day_of_week,
+      isMonthly: s.is_monthly,
+      startTime: s.start_time,
+      endTime: s.end_time,
+      notes: s.extraction_notes,
+    }));
+    const asMatchable = (r: (typeof existing)[number]) => ({ ...r, notes: r.extractionNotes });
+    const matches = matchSpecials(ranked.map(asMatchable), incoming);
 
     const keptIds = new Set<number>();
     const toInsert: ExtractedSpecial[] = [];
 
-    for (const s of extracted) {
-      const key = specialIdentityKey({
-        title: s.title,
-        description: s.description,
-        priceCents: s.price_cents,
-        dayOfWeek: s.day_of_week,
-        isMonthly: s.is_monthly,
-        startTime: s.start_time,
-        endTime: s.end_time,
-        category: s.category,
-      });
-      const match = existingByKey.get(key)?.find((r) => !keptIds.has(r.id));
+    for (const [i, s] of extracted.entries()) {
+      const match = matches.get(i);
       if (match) {
         keptIds.add(match.id);
+        // The row takes the latest wording, so the venue page always shows what this read found.
         await tx
           .update(specials)
-          .set({ lastVerifiedAt: now, confidence: s.confidence, extractionNotes: s.extraction_notes })
+          .set({
+            title: s.title,
+            description: s.description,
+            category: s.category,
+            lastVerifiedAt: now,
+            confidence: s.confidence,
+            extractionNotes: s.extraction_notes,
+          })
           .where(eq(specials.id, match.id));
-      } else if (suppressedKeys.has(key)) {
-        // Matches a manually archived special exactly -- leave it archived.
+      } else if (suppressed.some((row) => matchScore(asMatchable(row), incoming[i]) > 0)) {
+        // Matches a manually archived special -- leave it archived.
         continue;
       } else {
         toInsert.push(s);

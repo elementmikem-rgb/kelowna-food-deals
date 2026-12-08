@@ -33,3 +33,12 @@ describe("isCandidate", () => {
     expect(isCandidate(`${ORIGIN}/about-us`, "", ORIGIN, true)).toBe(false);
   });
 });
+
+describe("isCandidate: only real web links", () => {
+  it.each(["javascript:void(0)", "javascript:;", "mailto:menu@example.com", "tel:+12505550100"])("rejects %s", (href) => {
+    expect(isCandidate(new URL(href, ORIGIN).toString(), "View Menu", ORIGIN, false)).toBe(false);
+  });
+  it("still accepts a menu hosted on another web domain", () => {
+    expect(isCandidate("https://order.example.com/x", "View Menu", ORIGIN, false)).toBe(true);
+  });
+});

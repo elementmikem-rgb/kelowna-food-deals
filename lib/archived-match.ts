@@ -1,5 +1,6 @@
 import { db, specials, events } from "@/db";
 import { and, eq } from "drizzle-orm";
+import { normalizeTime } from "./deal-match";
 
 // Identity key for "is this the same special as before" -- deliberately excludes
 // id/lastVerifiedAt/confidence/extractionNotes/sourceUrl/venueConfirmedAt, which
@@ -24,8 +25,8 @@ export function specialIdentityKey(s: SpecialIdentity): string {
     s.priceCents,
     s.dayOfWeek,
     s.isMonthly,
-    s.startTime,
-    s.endTime,
+    normalizeTime(s.startTime),
+    normalizeTime(s.endTime),
     s.category,
   ]);
 }
@@ -48,8 +49,8 @@ export function eventIdentityKey(e: EventIdentity): string {
     e.eventType,
     e.dayOfWeek,
     e.specificDate,
-    e.startTime,
-    e.endTime,
+    normalizeTime(e.startTime),
+    normalizeTime(e.endTime),
     e.coverChargeCents,
   ]);
 }
