@@ -151,7 +151,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "kelowna-west-kelowna-peachland-deals",
     category: "Data",
     regions: ["kelowna"],
-    title: "Kelowna vs. West Kelowna vs. Peachland: What We've Actually Verified So Far",
+    title: "Kelowna vs. West Kelowna vs. Peachland: Verified Deals",
     metaDescription:
       "An honest look at food and drink special coverage across Kelowna, West Kelowna, Peachland, and Lake Country -- including where the gaps still are.",
     publishedAt: "2026-08-02",

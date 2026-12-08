@@ -54,7 +54,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) return { title: "Post not found" };
   const url = blogCanonicalPath(post, region.slug);
   return {
-    title: post.title,
+    // absolute: no " -- {brand}" on the end, which cut guide titles off in search results.
+    title: { absolute: post.title },
     description: post.metaDescription,
     alternates: {
       canonical: url,
