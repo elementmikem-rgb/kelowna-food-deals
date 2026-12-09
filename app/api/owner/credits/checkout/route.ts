@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { db, creditBundles } from "@/db";
 import { getOwnerSession } from "@/lib/venue-owner-auth";
 import { getStripe, getOrCreateStripeCustomerId } from "@/lib/stripe";
+import { checkoutBranding, ONE_TIME_PAYMENT_DATA } from "@/lib/stripe-branding";
 import { checkRateLimit } from "@/lib/request-rate-limit";
 
 const bodySchema = z.object({
@@ -59,6 +60,8 @@ export async function POST(req: NextRequest) {
         },
       ],
       customer: customerId,
+      branding_settings: checkoutBranding(),
+      payment_intent_data: ONE_TIME_PAYMENT_DATA,
       // Belt and braces alongside the webhook's own payment_status check -- see
       // app/api/webhooks/stripe/route.ts.
       excluded_payment_method_types: ["acss_debit"],

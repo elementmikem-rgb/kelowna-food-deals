@@ -4,6 +4,7 @@ import { sql, eq, inArray, and, gt, desc, lte } from "drizzle-orm";
 import { db, bookings, monetizationSettings, addOnSettings, bundleDiscountTiers, venues, specials, events, venueOwners } from "@/db";
 import { getOwnerSession } from "@/lib/venue-owner-auth";
 import { getStripe, getOrCreateStripeCustomerId } from "@/lib/stripe";
+import { checkoutBranding, ONE_TIME_PAYMENT_DATA } from "@/lib/stripe-branding";
 import { checkRateLimit } from "@/lib/request-rate-limit";
 import { checkAvailability } from "@/lib/booking-availability";
 import { daysInclusive, addDaysISO } from "@/lib/time";
@@ -409,6 +410,7 @@ export async function POST(req: NextRequest) {
         mode: "subscription",
         line_items: lineItems,
         customer: customerId,
+        branding_settings: checkoutBranding(),
         metadata: { bookingIds: inserted.map((b) => b.id).join(",") },
         // Belt and braces alongside the webhook's own payment_status check: a delayed
         // payment method (bank debit) could otherwise fire "completed" before the
@@ -451,6 +453,8 @@ export async function POST(req: NextRequest) {
         mode: "payment",
         line_items: lineItems,
         customer: customerId,
+        branding_settings: checkoutBranding(),
+        payment_intent_data: ONE_TIME_PAYMENT_DATA,
         metadata: { bookingIds: inserted.map((b) => b.id).join(",") },
         excluded_payment_method_types: ["acss_debit"],
         expires_at: Math.ceil((now + HOLD_MS + STRIPE_EXPIRY_MARGIN_MS) / 1000),

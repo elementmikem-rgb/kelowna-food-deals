@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStripe } from "@/lib/stripe";
+import { checkoutBranding, ONE_TIME_PAYMENT_DATA } from "@/lib/stripe-branding";
 import { getRegionBySlug } from "@/lib/regions";
 
 const tipRequestSchema = z.object({
@@ -44,6 +45,8 @@ export async function POST(req: NextRequest) {
         quantity: 1,
       },
     ],
+    branding_settings: checkoutBranding(),
+    payment_intent_data: ONE_TIME_PAYMENT_DATA,
     success_url: `${SITE_URL}/tip/success`,
     cancel_url: `${SITE_URL}/`,
     // Belt and braces alongside the other checkout routes -- see

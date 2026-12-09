@@ -5,6 +5,7 @@ import { db, bookings, monetizationSettings, addOnSettings, pendingBookingPhotos
 import { verifyBookingToken, type BookingSelection } from "@/lib/booking-token";
 import { checkAvailability } from "@/lib/booking-availability";
 import { getStripe } from "@/lib/stripe";
+import { checkoutBranding, ONE_TIME_PAYMENT_DATA } from "@/lib/stripe-branding";
 import { checkRateLimit } from "@/lib/request-rate-limit";
 import { regionTodayISODate, daysInclusive } from "@/lib/time";
 import { stripeFeeCents } from "@/lib/stripe-fee";
@@ -257,6 +258,8 @@ export async function POST(req: NextRequest) {
       ],
       customer_email: selection.buyerEmail,
       client_reference_id: String(booking.id),
+      branding_settings: checkoutBranding(),
+      payment_intent_data: ONE_TIME_PAYMENT_DATA,
       metadata: { bookingId: String(booking.id) },
       // Belt and braces alongside the webhook's own payment_status check -- see
       // app/api/webhooks/stripe/route.ts.
