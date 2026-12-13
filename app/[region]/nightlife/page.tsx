@@ -9,6 +9,7 @@ import { TipJar } from "@/components/TipJar";
 import { FAQSection } from "@/components/FAQSection";
 import { getEffectiveLanguage } from "@/lib/i18n";
 import { buildBreadcrumbJsonLd, SITE_URL, regionOgImages } from "@/lib/seo";
+import { leanNoindex, NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 // Per-region correctness requires the request's own domain (getCurrentRegion),
 // which forces dynamic rendering -- see app/[region]/events/page.tsx.
@@ -31,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: `/${region.slug}/nightlife` },
     openGraph: { title, description, url: `/${region.slug}/nightlife`, images: regionOgImages(region.slug) },
     // A region with nothing late listed stays out of the index so Google never sees an empty page.
-    robots: weekly.length + upcoming.length === 0 ? { index: false, follow: true } : undefined,
+    robots: weekly.length + upcoming.length === 0 || leanNoindex("nightlife") ? NOINDEX_FOLLOW : undefined,
   };
 }
 

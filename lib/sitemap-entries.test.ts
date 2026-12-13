@@ -35,4 +35,8 @@ describe("regionPageEntries", () => {
   it("leaves the events page out when the region has no events", () => {
     expect(urls(regionPageEntries({ ...base, hasEventsPage: false }))).not.toContain("/halifax/events");
   });
+
+  it("lists only the region home and the blog index under the lean policy", () => {
+    expect(urls(regionPageEntries({ ...base, lean: true }))).toEqual(["/halifax", "/halifax/blog"]);
+  });
 });

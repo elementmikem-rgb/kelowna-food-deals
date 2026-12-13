@@ -11,6 +11,7 @@ import { FAQSection } from "@/components/FAQSection";
 import { getEffectiveLanguage } from "@/lib/i18n";
 import { getLandingPageCounts, isEmptyEventsPage } from "@/lib/landing-page-content";
 import { buildEventsJsonLd, buildBreadcrumbJsonLd, SITE_URL, regionOgImages } from "@/lib/seo";
+import { leanNoindex, NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 // Per-region correctness requires the request's own domain (getCurrentRegion),
 // which forces dynamic rendering -- see app/page.tsx's comment.
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    robots: empty ? { index: false, follow: true } : undefined,
+    robots: empty || leanNoindex("events") ? NOINDEX_FOLLOW : undefined,
     alternates: { canonical: `/${region.slug}/events` },
     openGraph: { title, description, url: `/${region.slug}/events`, images: regionOgImages(region.slug) },
   };

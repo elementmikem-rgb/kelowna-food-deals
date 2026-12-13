@@ -17,6 +17,7 @@ import { getTagPageSlugsByRegion } from "@/lib/tag-pages-data";
 import { EVENT_TYPE_SLUGS } from "@/lib/event-type-slugs";
 import { getTownsByRegion } from "@/lib/towns";
 import { areaNameFromBrand } from "@/lib/page-titles";
+import { LEAN_INDEX, leanNoindex } from "@/lib/index-policy";
 
 // Without this, Next prerenders the sitemap once at build time and it never
 // regenerates -- venues added by the nightly cron wouldn't appear until the
@@ -67,10 +68,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           .filter(([, eventType]) => hasContent((c) => isEmptyEventTypePage(c, eventType)))
           .map(([slug]) => slug),
         small: isSmallRegion(liveVenues.length),
+        lean: LEAN_INDEX,
       }),
     );
 
-    for (const v of liveVenues) {
+    // Venue pages are noindex under the lean policy (lib/index-policy.ts), so they are not listed.
+    for (const v of leanNoindex("venue") ? [] : liveVenues) {
       entries.push({
         url: `${BASE_URL}/venues/${v.id}`,
         lastModified: v.lastModified,

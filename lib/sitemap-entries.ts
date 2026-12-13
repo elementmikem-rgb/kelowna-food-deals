@@ -12,13 +12,23 @@ export function regionPageEntries(input: {
   tagSlugs: string[];
   eventTypeSlugs: string[]; // only event types that have something listed
   small: boolean; // lib/region-size.ts
+  // lib/index-policy.ts: when on, only the region home and the blog index are listed.
+  lean?: boolean;
 }): MetadataRoute.Sitemap {
   const { baseUrl, small } = input;
+  const lean = input.lean ?? false;
   const page = (path: string, changeFrequency: "hourly" | "daily" | "weekly", priority: number) => ({
     url: `${baseUrl}${path}`,
     changeFrequency,
     priority,
   });
+
+  if (lean) {
+    return [
+      page("", "hourly", 1),
+      page("/blog", "weekly", 0.5),
+    ];
+  }
 
   return [
     ...input.townSlugs.map((s) => page(`/${s}`, "daily", 0.7)),

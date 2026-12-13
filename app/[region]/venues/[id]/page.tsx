@@ -43,6 +43,7 @@ import { tagSpecial } from "@/lib/special-tags";
 import { AccessibilityNote } from "@/components/AccessibilityNote";
 import { getVenueAccessibility } from "@/lib/accessibility-data";
 import { accessibilityEnabled } from "@/lib/accessibility";
+import { leanNoindex, NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 const content = {
   en: {
@@ -127,9 +128,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: url },
-    // A page with nothing on it is kept out of the index until the venue has content.
-    ...(isThinVenuePage({ specials: specialsOnFile.length, events: eventsOnFile.length, menuItems: menuOnFile.length })
-      ? { robots: { index: false, follow: true } }
+    // A page with nothing on it is kept out of the index until the venue has content, and every venue
+    // page is kept out while the lean policy is on (lib/index-policy.ts).
+    ...(leanNoindex("venue") ||
+    isThinVenuePage({ specials: specialsOnFile.length, events: eventsOnFile.length, menuItems: menuOnFile.length })
+      ? { robots: NOINDEX_FOLLOW }
       : {}),
     // No explicit `images`: the colocated opengraph-image.tsx (this venue's own card) is attached
     // automatically. Setting images here would override it with the region-wide card.

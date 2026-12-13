@@ -28,6 +28,7 @@ import { getLiveVenues } from "@/lib/live-venues";
 import { isSmallRegion } from "@/lib/region-size";
 import { shouldLeadWithDayDeals, showsOnDayLedBoard } from "@/lib/day-focus";
 import { DaySummary } from "@/components/DaySummary";
+import { leanNoindex, NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 // Same per-request region resolution as the home page (app/[region]/page.tsx)
 // -- getCurrentRegion() reads the x-region-id header proxy.ts sets from the
@@ -107,7 +108,8 @@ export async function generateMetadata({ params }: SlugPageProps): Promise<Metad
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    robots: hidden ? { index: false, follow: true } : undefined,
+    // lib/index-policy.ts: weekday, category, drink and town pages are noindex while the lean policy is on.
+    robots: hidden || leanNoindex(resolved.kind) ? NOINDEX_FOLLOW : undefined,
     alternates: { canonical: `/${region.slug}/${slug}` },
     openGraph: { title, description, url: `/${region.slug}/${slug}`, images: regionOgImages(region.slug) },
   };

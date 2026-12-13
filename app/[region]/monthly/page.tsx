@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TipJar } from "@/components/TipJar";
 import { getEffectiveLanguage } from "@/lib/i18n";
+import { leanNoindex, NOINDEX_FOLLOW } from "@/lib/index-policy";
 
 // Per-region correctness requires the request's own domain (getCurrentRegion),
 // which forces dynamic rendering -- see app/page.tsx's comment.
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/${region.slug}/monthly` },
+    robots: leanNoindex("monthly") ? NOINDEX_FOLLOW : undefined,
     openGraph: { title, description, url: `/${region.slug}/monthly`, images: regionOgImages(region.slug) },
   };
 }
