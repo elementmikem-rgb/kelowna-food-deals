@@ -3,6 +3,7 @@ import { PDFParse } from "pdf-parse";
 import robotsParser from "robots-parser";
 import { lookup as dnsLookup } from "dns/promises";
 import { isIP } from "net";
+import { guardBrowserTask } from "./browser-guard";
 import { rateLimit } from "./rateLimit";
 import { transcribeImageText } from "./vision";
 
@@ -487,6 +488,9 @@ function resolveChromiumPath(): string | undefined {
   });
 }
 
+const BROWSER_FETCH_TIMEOUT_MS = 60_000;
+const BROWSER_CLOSE_TIMEOUT_MS = 10_000;
+
 export async function fetchAndExtractTextViaBrowser(url: string): Promise<FetchResult> {
   const allowed = await isAllowedByRobots(url);
   if (!allowed) {
@@ -504,28 +508,31 @@ export async function fetchAndExtractTextViaBrowser(url: string): Promise<FetchR
     // looks like an ALPN/H2-negotiation quirk tied to Playwright's launch
     // flags rather than anything wrong with the target site.
     const launchArgs = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--disable-http2"];
-    browser = await chromium.launch(executablePath ? { executablePath, args: launchArgs } : { args: launchArgs });
-    const page = await browser.newPage({ userAgent: USER_AGENT });
-    // "load" instead of "networkidle": a page with any persistent connection
-    // (a chat widget, an analytics beacon) never reaches "networkidle" and
-    // times out even though the real content finished rendering ages ago
-    // (seen on montanas.ca). A short fixed wait after "load" covers the
-    // common case of content injected shortly after the load event.
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
-    await page.waitForTimeout(2500);
-    // document.body can genuinely be null here -- seen live on matchpub.com: a page that
-    // does a client-side redirect/reload sometime in that 2500ms window can have the old
-    // document torn down and the new one not yet attached at the exact moment evaluate()
-    // runs. A short poll (not a single reread) covers that transitional gap instead of
-    // hard-failing the whole fetch over what's usually a few hundred ms of bad timing.
-    const text = await page.evaluate(async () => {
-      for (let attempt = 0; attempt < 5 && !document.body; attempt++) {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-      }
-      if (!document.body) return null;
-      document.querySelectorAll("script, style, noscript, svg, nav, footer").forEach((el) => el.remove());
-      return document.body.innerText;
-    });
+    const readPage = async () => {
+      browser = await chromium.launch(executablePath ? { executablePath, args: launchArgs } : { args: launchArgs });
+      const page = await browser.newPage({ userAgent: USER_AGENT });
+      // "load" instead of "networkidle": a page with any persistent connection
+      // (a chat widget, an analytics beacon) never reaches "networkidle" and
+      // times out even though the real content finished rendering ages ago
+      // (seen on montanas.ca). A short fixed wait after "load" covers the
+      // common case of content injected shortly after the load event.
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await page.waitForTimeout(2500);
+      // document.body can genuinely be null here -- seen live on matchpub.com: a page that
+      // does a client-side redirect/reload sometime in that 2500ms window can have the old
+      // document torn down and the new one not yet attached at the exact moment evaluate()
+      // runs. A short poll (not a single reread) covers that transitional gap instead of
+      // hard-failing the whole fetch over what's usually a few hundred ms of bad timing.
+      return page.evaluate(async () => {
+        for (let attempt = 0; attempt < 5 && !document.body; attempt++) {
+          await new Promise((resolve) => setTimeout(resolve, 200));
+        }
+        if (!document.body) return null;
+        document.querySelectorAll("script, style, noscript, svg, nav, footer").forEach((el) => el.remove());
+        return document.body.innerText;
+      });
+    };
+    const text = await guardBrowserTask(readPage(), BROWSER_FETCH_TIMEOUT_MS);
     if (text === null) {
       return { ok: false, error: "document.body never attached after redirect/reload" };
     }
@@ -533,7 +540,8 @@ export async function fetchAndExtractTextViaBrowser(url: string): Promise<FetchR
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   } finally {
-    await browser?.close().catch(() => {});
+    // Bounded too: closing a browser that has just asserted may never come back.
+    if (browser) await guardBrowserTask(browser.close(), BROWSER_CLOSE_TIMEOUT_MS).catch(() => {});
   }
 }
 

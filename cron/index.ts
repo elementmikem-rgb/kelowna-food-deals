@@ -30,6 +30,7 @@ import {
 import { discoverVenueLinks, isAutomatableUrl } from "./discover";
 import { venuesToScrapeTonight } from "./rotation";
 import { scrapeSkipReason } from "./skip";
+import { installBrowserCrashGuard } from "./browser-guard";
 import { db, regions } from "@/db";
 import { eq, sql } from "drizzle-orm";
 import {
@@ -783,7 +784,39 @@ export async function runLinkDiscovery(
   }
 }
 
+// The same fetch with a second safety net: whatever throws while one venue is being prepared
+// is logged against that venue and the run moves to the next one.
+export async function fetchVenueOrSkip(
+  venue: Parameters<typeof fetchVenueForBatch>[0],
+  regionId: number
+): ReturnType<typeof fetchVenueForBatch> {
+  try {
+    return await fetchVenueForBatch(venue, regionId);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[${venue.name}] skipped after an error: ${message}`);
+    // Its own try/catch: if the database caused the error, logging it can fail the same way.
+    try {
+      await logScrapeRun({
+        venueId: venue.id,
+        contentHash: null,
+        changed: false,
+        tokensUsed: 0,
+        cacheCreationTokens: 0,
+        cacheReadTokens: 0,
+        outputTokens: 0,
+        error: `fetch failed: ${message}`.slice(0, 2000),
+      });
+    } catch (logErr) {
+      console.error(`[${venue.name}] could not log the skip: ${logErr instanceof Error ? logErr.message : String(logErr)}`);
+    }
+    return { kind: "logged", tokensUsed: 0, error: message };
+  }
+}
+
 async function main() {
+  installBrowserCrashGuard();
+
   // Without this, two overlapping invocations (a slow run plus a new scheduled trigger)
   // both read the same "previous hash" for a venue, both conclude it changed, and each
   // archive-then-insert -- leaving two full sets of active specials/events live at once.
@@ -887,7 +920,7 @@ async function runScrapeCycle() {
     const queued: QueuedBatchItem[] = [];
 
     for (const venue of venueList) {
-      const result = await fetchVenueForBatch(venue, region.id);
+      const result = await fetchVenueOrSkip(venue, region.id);
       if (result.kind === "logged") {
         estimatedTokens += result.tokensUsed;
         if (result.error && BILLING_FAILURE_RE.test(result.error)) {
