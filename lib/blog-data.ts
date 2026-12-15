@@ -92,32 +92,107 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "best-wing-nights-kelowna",
     category: "Guide",
     regions: ["kelowna"],
-    title: "Best Wing Nights in Kelowna Right Now",
+    title: "Kelowna Wing Nights 2026: Prices by Day",
     metaDescription:
-      "Every confirmed wing night special in Kelowna, with actual prices -- from 75 cent wings to $12 wing-and-fries deals.",
+      "21 Kelowna area wing nights by day, checked December 2026: 75 cent wings on Wednesday, $10 a pound on Tuesday, plus half price deals and terms.",
     publishedAt: "2026-07-03",
-    updatedAt: "2026-10-31",
+    updatedAt: "2026-12-14",
     excerpt:
-      "We pulled every wing special we've verified across Kelowna and sorted them by day. Some of these prices are genuinely surprising.",
+      "21 Kelowna area wing nights sorted by day, each with its price and conditions.",
     contentHtml: `
-<p>Wing night is the one special almost every pub in Kelowna runs -- and the one where prices vary the most wildly. We've confirmed the following directly against each venue. Sorted by day.</p>
-<h2>Sunday</h2>
-<p><strong>Tonics Pub</strong> (Sutherland Ave) -- $10 per pound of wings, Sundays and Wednesdays.</p>
-<p><strong>WINGS Rutland</strong> -- $12 wings and fries, Monday through Saturday. One flavour per order, dine-in only, beverage purchase required.</p>
-<h2>Monday</h2>
-<p><strong>Montana's BBQ &amp; Bar</strong> (Banks Rd) -- half-price wings with a beverage purchase.<br>
-<strong>Turtle Jack's</strong> (West Kelowna) -- Monday wings and beer for $13.99.</p>
-<h2>Wednesday -- the busiest wing night in town</h2>
-<p><strong>Whiski-Jack's Pub</strong> (Drought Rd, West Kelowna) -- 75 cent wings, the lowest per-wing price we've confirmed in the Central Okanagan.<br>
-<strong>McCulloch Station Pub</strong> (KLO Rd) -- Super Wing Wednesday, $15.<br>
-<strong>WINGS Rutland</strong> -- $12 wings special.<br>
-<strong>Tonics Pub</strong> (Sutherland Ave) -- $10 per pound (same deal as Sunday).<br>
-<strong>Creekside Pub &amp; Grill</strong> -- $5 off a pound of wings.</p>
-<h2>Tuesday</h2>
-<p><strong>Boomers Bar &amp; Grill</strong> (Gordon Dr) -- wings by the pound at $5.</p>
-<h2>The pattern worth noticing</h2>
-<p>Wednesday is, by a wide margin, Kelowna's real wing night -- five of the ten wing specials we've verified land on a Wednesday. If you're planning around price alone, Whiski-Jack's 75 cent wings on Wednesday is the cheapest confirmed per-wing deal; if you want volume, Tonics' $10/lb or Turtle Jack's $13.99 wings and beer go further per dollar for a group.</p>
-<p>Prices and days shift without notice -- that's true everywhere, not just here. Check the <a href="/?category=wing_night">live wing night list</a> before you go; it updates as soon as we catch a change.</p>
+<p>Quick answer: Wednesday is Kelowna's biggest wing night, with 11 of the 21 venues on this list running a deal. The Canadian Brewhouse chain lists 69 cent wings that day, and Whiski-Jack's Pub has 75 cent wings after 4 PM. Tuesday and Monday have half price options, and Thursday has $10 to $12 deals and half price wings at Bar One.</p>
+<p>Last verified December 14, 2026, against venue and chain websites. Chain offers can differ by location, so confirm before you go.</p>
+<h2>Wing nights at a glance</h2>
+<table><thead><tr><th>Day</th><th>Venue</th><th>Deal</th><th>Terms</th></tr></thead><tbody>
+<tr><td>Monday</td><td><a href="/kelowna/venues/131">Montana's BBQ &amp; Bar</a></td><td>Half price</td><td>Dine-in, 8-piece orders, drink purchase required</td></tr>
+<tr><td>Monday</td><td><a href="/kelowna/venues/39">Turtle Jack's</a></td><td>1 lb for $13.99</td><td>18 oz Canadian or Coors Light $6, participating locations</td></tr>
+<tr><td>Tuesday</td><td><a href="/kelowna/venues/338">Kelowna Beer Institute</a></td><td>$10 a pound</td><td></td></tr>
+<tr><td>Tuesday</td><td><a href="/kelowna/venues/132">Original Joe's Pandosy</a></td><td>Half price</td><td>After 2 PM</td></tr>
+<tr><td>Tuesday</td><td><a href="/kelowna/venues/8985">Original Joe's West Kelowna</a></td><td>Half price</td><td>After 2 PM</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/135">The Canadian Brewhouse</a></td><td>69 cents a wing</td><td>Chain-wide offer: all day, dine-in, drink purchase required</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/38">Whiski-Jack's Pub</a></td><td>75 cents a wing</td><td>After 4 PM, dine-in</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/1501">Kettle Valley Public</a></td><td>$15 wings</td><td></td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/35">Leopold's Tavern</a></td><td>Half price</td><td>2 PM to close, dine-in, drink required, one order per person</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/2">O'Flannigan's</a></td><td>89 cents a wing</td><td>From 4 PM, ten per order</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/1033">DICE Kitchen + Bar</a></td><td>$10.95</td><td>After 3 PM</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/36">Creekside Pub &amp; Grill</a></td><td>$5 off a pound</td><td>Dine-in, drink purchase required</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/9129">Curious Cafe</a></td><td>$15 wings</td><td>$4 off on Wednesdays</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/9130">DunnEnzies Mission</a></td><td>Half price</td><td></td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/5">WINGS Rutland</a></td><td>$12 wing special</td><td>One flavour, drink purchase required</td></tr>
+<tr><td>Wednesday</td><td><a href="/kelowna/venues/45">Turtle Bay Pub</a></td><td>$12 an order</td><td>After 4 PM, dine-in, drink required</td></tr>
+<tr><td>Thursday</td><td><a href="/kelowna/venues/9081">Bar One</a></td><td>50% off</td><td>Dine-in, 4 PM to close, $6 house draft</td></tr>
+<tr><td>Thursday</td><td><a href="/kelowna/venues/9087">Neighbour's Pub</a></td><td>$10 wings</td><td></td></tr>
+<tr><td>Thursday</td><td><a href="/kelowna/venues/9135">Table Nineteen</a></td><td>1 lb for $12</td><td>Dine-in</td></tr>
+<tr><td>Thursday</td><td><a href="/kelowna/venues/17">Freddy's Brewpub</a></td><td>$10 wings</td><td>After 3 PM</td></tr>
+<tr><td>Saturday</td><td><a href="/kelowna/venues/9081">Bar One</a></td><td>50% off</td><td>Dine-in, 4 PM to close, $6 house draft</td></tr>
+<tr><td>Sunday</td><td><a href="/kelowna/venues/1501">Kettle Valley Public</a></td><td>$15 wings</td><td></td></tr>
+<tr><td>Sunday</td><td><a href="/kelowna/venues/9068">Copper Brewing Co.</a></td><td>$10 wings</td><td>From 3 PM</td></tr>
+<tr><td>Sunday</td><td><a href="/kelowna/venues/17">Freddy's Brewpub</a></td><td>$10 wings</td><td>After 3 PM</td></tr>
+<tr><td>Sunday</td><td><a href="/kelowna/venues/5">WINGS Rutland</a></td><td>$12 wing special</td><td>One flavour, drink purchase required</td></tr>
+</tbody></table>
+<h2>Monday wing deals</h2>
+<p>See everything on <a href="/kelowna/monday">Monday in Kelowna</a>.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/131">Montana's BBQ &amp; Bar (1500 Banks Rd)</a></strong>: Half price. Dine-in, 8-piece orders, drink purchase required.</li>
+<li><strong><a href="/kelowna/venues/39">Turtle Jack's (2569 Dobbin Rd, West Kelowna)</a></strong>: 1 lb for $13.99. 18 oz Canadian or Coors Light $6, participating locations.</li>
+</ul>
+<h2>Tuesday wing deals</h2>
+<p>See everything on <a href="/kelowna/tuesday">Tuesday in Kelowna</a>.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/338">Kelowna Beer Institute (1346 Water St)</a></strong>: $10 a pound.</li>
+<li><strong><a href="/kelowna/venues/132">Original Joe's Pandosy (2728 Pandosy St)</a></strong>: Half price. After 2 PM.</li>
+<li><strong><a href="/kelowna/venues/8985">Original Joe's West Kelowna (3000 Louie Dr)</a></strong>: Half price. After 2 PM.</li>
+</ul>
+<h2>Wednesday wing deals</h2>
+<p>See everything on <a href="/kelowna/wednesday">Wednesday in Kelowna</a>.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/135">The Canadian Brewhouse (3030 Pandosy St)</a></strong>: 69 cents a wing. Chain-wide offer: all day, dine-in, drink purchase required.</li>
+<li><strong><a href="/kelowna/venues/38">Whiski-Jack's Pub (2442 Drought Rd, West Kelowna)</a></strong>: 75 cents a wing. After 4 PM, dine-in.</li>
+<li><strong><a href="/kelowna/venues/1501">Kettle Valley Public (5305 Main St)</a></strong>: $15 wings.</li>
+<li><strong><a href="/kelowna/venues/35">Leopold's Tavern (279 Bernard Ave)</a></strong>: Half price. 2 PM to close, dine-in, drink required, one order per person.</li>
+<li><strong><a href="/kelowna/venues/2">O'Flannigan's (319 Queensway)</a></strong>: 89 cents a wing. From 4 PM, ten per order.</li>
+<li><strong><a href="/kelowna/venues/1033">DICE Kitchen + Bar (1585 Springfield Rd)</a></strong>: $10.95. After 3 PM.</li>
+<li><strong><a href="/kelowna/venues/36">Creekside Pub &amp; Grill (3929 Lakeshore Rd)</a></strong>: $5 off a pound. Dine-in, drink purchase required.</li>
+<li><strong><a href="/kelowna/venues/9129">Curious Cafe (1423 Ellis St)</a></strong>: $15 wings. $4 off on Wednesdays.</li>
+<li><strong><a href="/kelowna/venues/9130">DunnEnzies Mission (4638 Lakeshore Rd)</a></strong>: Half price.</li>
+<li><strong><a href="/kelowna/venues/5">WINGS Rutland (590 Hwy 33 W)</a></strong>: $12 wing special. One flavour, drink purchase required.</li>
+<li><strong><a href="/kelowna/venues/45">Turtle Bay Pub (2850 Woodsdale Rd, Lake Country)</a></strong>: $12 an order. After 4 PM, dine-in, drink required.</li>
+</ul>
+<h2>Thursday wing deals</h2>
+<p>See everything on <a href="/kelowna/thursday">Thursday in Kelowna</a>.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/9081">Bar One (2130 Harvey Ave)</a></strong>: 50% off. Dine-in, 4 PM to close, $6 house draft.</li>
+<li><strong><a href="/kelowna/venues/9087">Neighbour's Pub (3099 Shannon Lake Rd, West Kelowna)</a></strong>: $10 wings.</li>
+<li><strong><a href="/kelowna/venues/9135">Table Nineteen (3200 Via Centrale)</a></strong>: 1 lb for $12. Dine-in.</li>
+<li><strong><a href="/kelowna/venues/17">Freddy's Brewpub (948 McCurdy Rd)</a></strong>: $10 wings. After 3 PM.</li>
+</ul>
+<h2>Saturday wing deals</h2>
+<p>See everything on <a href="/kelowna/saturday">Saturday in Kelowna</a>.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/9081">Bar One (2130 Harvey Ave)</a></strong>: 50% off. Dine-in, 4 PM to close, $6 house draft.</li>
+</ul>
+<h2>Sunday wing deals</h2>
+<p>See everything on <a href="/kelowna/sunday">Sunday in Kelowna</a>.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/1501">Kettle Valley Public (5305 Main St)</a></strong>: $15 wings.</li>
+<li><strong><a href="/kelowna/venues/9068">Copper Brewing Co. (1851 Kirschner Rd)</a></strong>: $10 wings. From 3 PM.</li>
+<li><strong><a href="/kelowna/venues/17">Freddy's Brewpub (948 McCurdy Rd)</a></strong>: $10 wings. After 3 PM.</li>
+<li><strong><a href="/kelowna/venues/5">WINGS Rutland (590 Hwy 33 W)</a></strong>: $12 wing special. One flavour, drink purchase required.</li>
+</ul>
+<h2>What's not on this list</h2>
+<p>We could not confirm a current wing deal on the venue's own site for Cutwater Brewing, The Modest Butcher, Room 272, Smitty's West Kelowna, Whiski-Jack's Pins &amp; Pints, Tonics Pub, McCulloch Station Pub or Packing House Pub. Some may still run one. Sammy J's lists $14 wings during its daily happy hour, 3-6 PM and 9 PM to close, dine-in. We found no confirmed Friday wing night.</p>
+<h2>Questions people ask</h2>
+<h3>What night is wing night in Kelowna?</h3>
+<p>Wednesday has the most choice: 11 venues on this list run a wing deal that day, including Whiski-Jack's Pub, O'Flannigan's and Creekside Pub.</p>
+<h3>Where are the cheapest wings in Kelowna?</h3>
+<p>The lowest per-wing price we found is 69 cents on Wednesdays, listed by The Canadian Brewhouse chain for dine-in, with a drink purchase. Confirm with the 3030 Pandosy Street location. Whiski-Jack's Pub in West Kelowna posts 75 cent wings on Wednesdays after 4 PM.</p>
+<h3>Where is wing night on Tuesday?</h3>
+<p>Kelowna Beer Institute on Water Street sells a pound for $10, and both Original Joe's locations listed here run half price wings after 2 PM.</p>
+<h3>Is there a wing night on Thursday?</h3>
+<p>Yes. Bar One has half price wings from 4 PM, Table Nineteen sells a pound for $12, and Neighbour's Pub and Freddy's Brewpub list $10 wings.</p>
+<h3>How do I know these deals are current?</h3>
+<p>We checked venue and chain websites on December 14, 2026. A venue page can lag behind the menu, so call if it matters.</p>
+<p>Today's deals are on the <a href="/kelowna">Kelowna page</a>. Know one we missed? <a href="/kelowna/submit">Send it in</a>.</p>
 `,
   },
   {
@@ -214,13 +289,13 @@ Dakoda's Sports Bar &amp; Grill's "Wings and Karaoke Night" -- an all-day deal r
     regions: ["kelowna"],
     title: "Kelowna Happy Hours 2026: Every Confirmed Spot",
     metaDescription:
-      "Kelowna happy hours 2026: 21 confirmed spots with real prices, from $3.50 highballs and draft beer. Checked October 31, 2026, by neighbourhood.",
+      "Kelowna happy hours 2026: 21 confirmed spots with real prices, from $3.50 highballs. Checked October 31, 2026, by neighbourhood.",
     publishedAt: "2026-10-29",
-    updatedAt: "2026-10-31",
+    updatedAt: "2026-12-14",
     excerpt:
-      "The lowest confirmed Kelowna happy hour drink price on October 31, 2026 is $3.50, and 14 venues run a second window after 8 PM.",
+      "The lowest confirmed Kelowna happy hour drink price on October 31, 2026 is $3.50, and 13 venues run a second window after 8 PM.",
     contentHtml: `
-<p>Quick answer: most Kelowna happy hours run 2 to 5&nbsp;PM or 3 to 6&nbsp;PM, and 14 venues in our data add a second window after 8&nbsp;PM. Confirmed prices start at $3.50 for a highball or a draft beer. The North End brewery district and downtown (Water Street and Bernard Avenue) hold the most spots. This guide covers 21 venues TodaysTab re-checked in the last 45 days.</p>
+<p>Quick answer: most Kelowna happy hours run 2 to 5&nbsp;PM or 3 to 6&nbsp;PM, and 13 venues in our data add a second window after 8&nbsp;PM. Confirmed prices start at $3.50 for a highball. The North End brewery district and downtown (Water Street and Bernard Avenue) hold the most spots. This guide covers 21 venues TodaysTab re-checked in the last 45 days.</p>
 <p>Last verified October 31, 2026. We re-check every special on this list monthly.</p>
 
 <table>
@@ -229,7 +304,6 @@ Dakoda's Sports Bar &amp; Grill's "Wings and Karaoke Night" -- an all-day deal r
 </thead>
 <tbody>
 <tr><td><a href="/kelowna/venues/22">Kelly O'Bryan's &amp; Carlos O'Bryan's</a></td><td>Power Hour single highballs and select shots</td><td>Tue and Sun, 8 to 9&nbsp;PM</td><td>$3.50</td><td>Downtown (Bernard Ave)</td></tr>
-<tr><td><a href="/kelowna/venues/280">Packing House Pub</a></td><td>12&nbsp;oz draft beer and shots</td><td>Daily, 9&nbsp;PM to close</td><td>$3.50</td><td>Rutland</td></tr>
 <tr><td><a href="/kelowna/venues/132">Original Joe's Kelowna</a></td><td>Blonde lager, house wine, well highballs</td><td>Daily, 4 to 5&nbsp;PM and 8 to 9&nbsp;PM</td><td>From $3.75</td><td>Pandosy</td></tr>
 <tr><td><a href="/kelowna/venues/150">Pretty Not Bad</a></td><td>House wine, house beer, single highball</td><td>Daily, 4 to 5&nbsp;PM</td><td>About $3.88</td><td>North End</td></tr>
 <tr><td><a href="/kelowna/venues/135">The Canadian Brewhouse</a></td><td>315&nbsp;ml Bud Light stein, appetizers</td><td>Mon to Sat, 2 to 6&nbsp;PM and from 9&nbsp;PM</td><td>$3.99</td><td>Pandosy</td></tr>
@@ -241,7 +315,7 @@ Dakoda's Sports Bar &amp; Grill's "Wings and Karaoke Night" -- an all-day deal r
 </tbody>
 </table>
 
-<p>Kelowna became Canada's first UNESCO Creative City of Gastronomy in 2025, according to <a href="https://www.tourismkelowna.com/explore/city-of-gastronomy/">Tourism Kelowna</a> and the <a href="https://www.kelowna.ca/node/571888">City of Kelowna</a>. According to TodaysTab's checks on October 31, 2026, 76 of the 119 active venues in our Kelowna database have at least one special with a stated day or time window, confidence of 0.7 or higher, and a verification date within 45 days. Of those, 59 run a happy hour. Of the 50 with a stated afternoon window, 17 use 2 to 5&nbsp;PM as their main window and 11 use 3 to 6&nbsp;PM. As of October 31, 2026, 14 venues in our data run a happy hour that starts at 8&nbsp;PM or later, and the lowest confirmed drink price is $3.50, at Packing House Pub daily and Kelly O'Bryan's on Tuesdays and Sundays.</p>
+<p>Kelowna became Canada's first UNESCO Creative City of Gastronomy in 2025, according to <a href="https://www.tourismkelowna.com/explore/city-of-gastronomy/">Tourism Kelowna</a> and the <a href="https://www.kelowna.ca/node/571888">City of Kelowna</a>. According to TodaysTab's checks on October 31, 2026, 76 of the 119 active venues in our Kelowna database have at least one special with a stated day or time window, confidence of 0.7 or higher, and a verification date within 45 days. Of those, 59 run a happy hour. Of the 50 with a stated afternoon window, 17 use 2 to 5&nbsp;PM as their main window and 11 use 3 to 6&nbsp;PM. As of October 31, 2026, 13 venues in our data run a happy hour that starts at 8&nbsp;PM or later, and the lowest confirmed drink price is $3.50, at Kelly O'Bryan's on Tuesdays and Sundays.</p>
 
 <h2>North End brewery district</h2>
 <p>Ellis Street, Clement Avenue and Vaughan Avenue north of downtown form the city's densest cluster of breweries and brewpubs, all within a few blocks of each other.</p>
@@ -272,7 +346,7 @@ Dakoda's Sports Bar &amp; Grill's "Wings and Karaoke Night" -- an all-day deal r
 <h2>Rutland</h2>
 <p>Inland and east of Highway 97, these pubs serve a neighbourhood that rarely appears on downtown lists.</p>
 <p><strong><a href="/kelowna/venues/17">Freddy's Brewpub (948 McCurdy Rd)</a></strong> lists a 3 to 6&nbsp;PM happy hour Sunday and Tuesday to Saturday in TodaysTab's October checks (its own website does not show one, so call ahead): $5 for a 14&nbsp;oz No Pants Pilsner, $6 for a 5&nbsp;oz house wine, $5.50 for a 1&nbsp;oz highball, $7.50 for a Caesar and $8 for a single smashburger. Wings are $10 on Sundays and Thursdays after 3&nbsp;PM.</p>
-<p><strong><a href="/kelowna/venues/280">Packing House Pub (663 Finns Rd)</a></strong> has a late-night happy hour from 9&nbsp;PM to close every day: $3.50 for a 12&nbsp;oz draft beer, $3.50 for lemon drop and Burt Reynolds shots, $1 off house wine and 25% off snacks and shares. Wednesdays bring half-price wings from 4&nbsp;PM.</p>
+<p><strong><a href="/kelowna/venues/280">Packing House Pub (663 Finns Rd)</a></strong> lists happy hour specials every day from 3 to 5&nbsp;PM on its website. It does not list prices there, so ask when you arrive.</p>
 
 <h2>West Kelowna</h2>
 <p>Across the William R. Bennett Bridge, the Highway 97 and Main Street corridors hold several pubs with steady afternoon windows.</p>
@@ -284,11 +358,11 @@ Dakoda's Sports Bar &amp; Grill's "Wings and Karaoke Night" -- an all-day deal r
 
 <h2>Frequently asked questions</h2>
 <h3>What time is happy hour in Kelowna?</h3>
-<p>Most Kelowna happy hours run 2 to 5&nbsp;PM or 3 to 6&nbsp;PM. According to TodaysTab's checks on October 31, 2026, 2 to 5&nbsp;PM is the most common main window, used by 17 of the 50 venues with a stated afternoon window. Fourteen venues also run a second window starting at 8&nbsp;PM or later.</p>
+<p>Most Kelowna happy hours run 2 to 5&nbsp;PM or 3 to 6&nbsp;PM. According to TodaysTab's checks on October 31, 2026, 2 to 5&nbsp;PM is the most common main window, used by 17 of the 50 venues with a stated afternoon window. Thirteen venues also run a second window starting at 8&nbsp;PM or later.</p>
 <h3>Where is the cheapest happy hour in Kelowna?</h3>
-<p>The lowest confirmed drink price is $3.50. Kelly O'Bryan's at 262 Bernard Ave charges it for single highballs and select shots from 8 to 9&nbsp;PM on Tuesdays and Sundays, and Packing House Pub at 663 Finns Rd charges it for a 12&nbsp;oz draft beer from 9&nbsp;PM to close. Original Joe's follows at $3.75 from 4 to 5&nbsp;PM.</p>
+<p>The lowest confirmed drink price is $3.50. Kelly O'Bryan's at 262 Bernard Ave charges it for single highballs and select shots from 8 to 9&nbsp;PM on Tuesdays and Sundays. Original Joe's follows at $3.75 from 4 to 5&nbsp;PM.</p>
 <h3>Which Kelowna bars have a late-night happy hour?</h3>
-<p>Fourteen venues start a happy hour at 8&nbsp;PM or later, including BNA Brewing on Fridays from 9&nbsp;PM, The Canadian Brewhouse from 9&nbsp;PM Monday to Saturday, Packing House Pub from 9&nbsp;PM daily and Leopold's Tavern from 11&nbsp;PM daily, where a pint of Leo's Lager is $5.</p>
+<p>Thirteen venues start a happy hour at 8&nbsp;PM or later, including BNA Brewing on Fridays from 9&nbsp;PM, The Canadian Brewhouse from 9&nbsp;PM Monday to Saturday and Leopold's Tavern from 11&nbsp;PM daily, where a pint of Leo's Lager is $5.</p>
 <h3>Is there a happy hour in Kelowna on Sundays?</h3>
 <p>Yes. On Sundays, BNA Brewing runs 4 to 6&nbsp;PM, Hotel Eldorado runs 3 to 5&nbsp;PM, Rustic Reel runs 3 to 5&nbsp;PM, Freddy's Brewpub runs 3 to 6&nbsp;PM, Erica Jane runs 2 to 5&nbsp;PM, and Room 272 runs happy hour all day. Creekside Pub has $9.50 double Caesars on Sundays.</p>
 <h3>Which Kelowna happy hour has the best food deals?</h3>
@@ -2622,6 +2696,117 @@ Dakoda's Sports Bar &amp; Grill's "Wings and Karaoke Night" -- an all-day deal r
 <h3>Comment savoir si ces offres sont à jour&nbsp;?</h3><p>Chaque offre a été revue entre le 23 octobre et le 2 novembre 2026, et nous disons quand le site de l'établissement ne la montre pas. Nous revérifions la liste chaque mois. Les prix peuvent changer sans préavis&nbsp;: appelez avant de vous déplacer.</p>
 <h2>Voir plus de bonnes adresses</h2>
 <p>Cette liste est un instantané du 2 novembre 2026&nbsp;; les pages en direct sont à jour. Voir toutes les offres sur <a href="/brossard">la page de Brossard</a>, celles du <a href="/brossard/monday">lundi</a>, du <a href="/brossard/wednesday">mercredi</a> et du <a href="/brossard/thursday">jeudi</a>, ou lire <a href="/brossard/blog">tous nos guides</a>. Vous connaissez une offre qui manque&nbsp;? <a href="/brossard/submit">Proposez-la ici</a>. Notre méthode est expliquée dans <a href="/brossard/blog/how-we-verify-every-special">comment nous vérifions chaque offre</a>.</p>
+`,
+  },
+  {
+    slug: "draught-beer-prices-kelowna",
+    category: "Guide",
+    regions: ["kelowna"],
+    title: "Kelowna Beer Deals 2026: From $3.75, by the Ounce",
+    metaDescription:
+      "Kelowna beer deals for December 2026: 20 draught prices compared by the ounce, from $3.75 for 14 oz to $6 pints, with times and BC's $5 floor.",
+    publishedAt: "2026-12-14",
+    excerpt: "Twenty Kelowna area draught deals compared by the ounce, starting at about 27 cents.",
+    contentHtml: `
+<p>Quick answer: the lowest draught price per ounce we found around Kelowna is Original Joe's $3.75 for 14 oz, about 27 cents, from 4-5 PM and 8-9 PM, among prices with a listed glass size. For a full 20 oz pint, Erica Jane charges $6. British Columbia's legal floor is $5 for that pint, before tax.</p>
+<p>Last verified December 14, 2026, against each venue's own website or menu. Prices are before tax. Confirm before you go.</p>
+<h2>20 draught deals compared by the ounce</h2>
+<p>Glass sizes around town run from 315 ml to 20 oz, so the sticker price alone misleads. We divided each price by its glass size. Across the 20 places below, the middle deal costs about 35 cents an ounce, and 10 come in at 33 cents or less.</p>
+<table><thead><tr><th>Venue</th><th>Price and size</th><th>Per ounce</th><th>When</th></tr></thead><tbody>
+<tr><td><a href="/kelowna/venues/132">Original Joe's Pandosy</a></td><td>$3.75, 14 oz</td><td>27 cents</td><td>Every day 4-5 PM and 8-9 PM</td></tr>
+<tr><td><a href="/kelowna/venues/8985">Original Joe's West Kelowna</a></td><td>$3.75, 14 oz</td><td>27 cents</td><td>Every day 4-5 PM and 8-9 PM</td></tr>
+<tr><td><a href="/kelowna/venues/33">Erica Jane</a></td><td>$6.00, 20 oz</td><td>30 cents</td><td>All day Monday; 2-5 PM daily; 9-11 PM Sunday to Wednesday</td></tr>
+<tr><td><a href="/kelowna/venues/45">Turtle Bay Pub</a></td><td>$5.00, 16 oz</td><td>31 cents</td><td>Daily 2-5 PM and 9 PM to close</td></tr>
+<tr><td><a href="/kelowna/venues/38">Whiski-Jack's Pub</a></td><td>$5.00, 16 oz</td><td>31 cents</td><td>Daily 2-5 PM and 8 PM to close</td></tr>
+<tr><td><a href="/kelowna/venues/155">The Office Brewery</a></td><td>$5.00, 16 oz</td><td>31 cents</td><td>Monday to Friday, 2-5 PM</td></tr>
+<tr><td><a href="/kelowna/venues/150">Pretty Not Bad</a></td><td>$3.88, 12 oz</td><td>32 cents</td><td>Daily 4-5 PM and 10-11 PM; all day Sunday</td></tr>
+<tr><td><a href="/kelowna/venues/9132">Frankie We Salute You</a></td><td>$6.00, 18 oz</td><td>33 cents</td><td>Tuesday to Saturday, 3-5 PM</td></tr>
+<tr><td><a href="/kelowna/venues/39">Turtle Jack's</a></td><td>$6.00, 18 oz</td><td>33 cents</td><td>Mondays</td></tr>
+<tr><td><a href="/kelowna/venues/40">Sammy J's</a></td><td>$6.00, 18 oz</td><td>33 cents</td><td>Every day 3-6 PM and 9 PM to close</td></tr>
+<tr><td><a href="/kelowna/venues/9082">Shore Line Brewing</a></td><td>$5.50, 16 oz</td><td>34 cents</td><td>Monday to Thursday 3-5 PM; from 8 PM Sunday and Monday, 9 PM Tuesday to Saturday</td></tr>
+<tr><td><a href="/kelowna/venues/35">Leopold's Tavern</a></td><td>$7.00, 20 oz</td><td>35 cents</td><td>All day Monday; 2-5 PM daily</td></tr>
+<tr><td><a href="/kelowna/venues/131">Montana's</a></td><td>$4.99, 14 oz</td><td>36 cents</td><td>Every day</td></tr>
+<tr><td><a href="/kelowna/venues/12">Cactus Club Banks Road</a></td><td>$5.00, 14 oz</td><td>36 cents</td><td>Every day 2-5 PM and 9 PM to close</td></tr>
+<tr><td><a href="/kelowna/venues/20">JOEY Kelowna</a></td><td>$5.00, 14 oz</td><td>36 cents</td><td>Every day 3-6 PM; 9 PM to close Sunday to Thursday, 10 PM Friday and Saturday</td></tr>
+<tr><td><a href="/kelowna/venues/135">The Canadian Brewhouse</a></td><td>$3.99, 315 ml</td><td>36 cents</td><td>Monday to Saturday 2-6 PM and 9 PM to close</td></tr>
+<tr><td><a href="/kelowna/venues/9068">Copper Brewing Co.</a></td><td>$6.00, 16 oz</td><td>38 cents</td><td>Monday to Thursday 3-6 PM; Saturday 7-10 PM</td></tr>
+<tr><td><a href="/kelowna/venues/9081">Bar One</a></td><td>$6.00, 16 oz</td><td>38 cents</td><td>Fridays; Thursday and Saturday 4 PM to close</td></tr>
+<tr><td><a href="/kelowna/venues/9135">Table Nineteen</a></td><td>$6.50, 16 oz</td><td>41 cents</td><td>Every day 3-6 PM</td></tr>
+<tr><td><a href="/kelowna/venues/3">Earls</a></td><td>$5.25, 12 oz</td><td>44 cents</td><td>Every day 3-6 PM and 9 PM to close</td></tr>
+</tbody></table>
+<h2>Pubs, breweries and local spots in Kelowna</h2>
+<p>These are pubs, breweries and local favourites, from downtown to the Landmark District and the Mission.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/33">Erica Jane</a> (1187 Sunset Dr)</strong>: $6.00 for 20 oz, about 30 cents an ounce. All day Monday; 2-5 PM daily; 9-11 PM Sunday to Wednesday. House pints.</li>
+<li><strong><a href="/kelowna/venues/155">The Office Brewery</a> (890 Clement Ave)</strong>: $5.00 for 16 oz, about 31 cents an ounce. Monday to Friday, 2-5 PM. A 20 oz pour is $7.</li>
+<li><strong><a href="/kelowna/venues/150">Pretty Not Bad</a> (740 Clement Ave)</strong>: $3.88 for 12 oz, about 32 cents an ounce. Daily 4-5 PM and 10-11 PM; all day Sunday. House lager, hazy or sour.</li>
+<li><strong><a href="/kelowna/venues/9132">Frankie We Salute You</a> (1717 Harvey Ave)</strong>: $6.00 for 18 oz, about 33 cents an ounce. Tuesday to Saturday, 3-5 PM. All beers.</li>
+<li><strong><a href="/kelowna/venues/9082">Shore Line Brewing</a> (3477 Lakeshore Rd)</strong>: $5.50 for 16 oz, about 34 cents an ounce. Monday to Thursday 3-5 PM; from 8 PM Sunday and Monday, 9 PM Tuesday to Saturday. Select draught.</li>
+<li><strong><a href="/kelowna/venues/35">Leopold's Tavern</a> (279 Bernard Ave)</strong>: $7.00 for 20 oz, about 35 cents an ounce. All day Monday; 2-5 PM daily. Leo's Lager, dine-in.</li>
+<li><strong><a href="/kelowna/venues/9068">Copper Brewing Co.</a> (1851 Kirschner Rd)</strong>: $6.00 for 16 oz, about 38 cents an ounce. Monday to Thursday 3-6 PM; Saturday 7-10 PM. Taps 1 to 8.</li>
+<li><strong><a href="/kelowna/venues/9135">Table Nineteen</a> (3200 Via Centrale)</strong>: $6.50 for 16 oz, about 41 cents an ounce. Every day 3-6 PM. Dine-in; Stella Artois excluded.</li>
+</ul>
+<h2>Restaurant chains</h2>
+<p>Chain prices can differ by location, so these are the figures listed for Kelowna or on the chain's own menu.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/132">Original Joe's Pandosy</a> (2728 Pandosy St)</strong>: $3.75 for 14 oz, about 27 cents an ounce. Every day 4-5 PM and 8-9 PM. Blonde lager or red ale, dine-in.</li>
+<li><strong><a href="/kelowna/venues/131">Montana's</a> (1500 Banks Rd)</strong>: $4.99 for 14 oz, about 36 cents an ounce. Every day. Domestic beers. Premium beers are $5.99.</li>
+<li><strong><a href="/kelowna/venues/12">Cactus Club Banks Road</a> (1575 Banks Rd)</strong>: $5.00 for 14 oz, about 36 cents an ounce. Every day 2-5 PM and 9 PM to close. Longboard Lager, dine-in.</li>
+<li><strong><a href="/kelowna/venues/20">JOEY Kelowna</a> (2475 Highway 97)</strong>: $5.00 for 14 oz, about 36 cents an ounce. Every day 3-6 PM; 9 PM to close Sunday to Thursday, 10 PM Friday and Saturday. Red Truck lager, in the lounge, bar and patio.</li>
+<li><strong><a href="/kelowna/venues/135">The Canadian Brewhouse</a> (3030 Pandosy St)</strong>: $3.99 for 315 ml, about 36 cents an ounce. Monday to Saturday 2-6 PM and 9 PM to close. Stein of Bud Light, dine-in, chain-wide menu.</li>
+<li><strong><a href="/kelowna/venues/9081">Bar One</a> (2130 Harvey Ave)</strong>: $6.00 for 16 oz, about 38 cents an ounce. Fridays; Thursday and Saturday 4 PM to close. House draft, dine-in.</li>
+<li><strong><a href="/kelowna/venues/3">Earls</a> (211 Bernard Ave)</strong>: $5.25 for 12 oz, about 44 cents an ounce. Every day 3-6 PM and 9 PM to close. $3 off Rhino draught, listed at $8.25.</li>
+</ul>
+<h2>West Kelowna and Lake Country</h2>
+<p>Across the bridge and up the lake, these are the listed draught deals.</p>
+<ul>
+<li><strong><a href="/kelowna/venues/8985">Original Joe's West Kelowna</a> (3000 Louie Dr, West Kelowna)</strong>: $3.75 for 14 oz, about 27 cents an ounce. Every day 4-5 PM and 8-9 PM. Blonde lager or red ale, dine-in.</li>
+<li><strong><a href="/kelowna/venues/45">Turtle Bay Pub</a> (2850 Woodsdale Rd, Lake Country)</strong>: $5.00 for 16 oz, about 31 cents an ounce. Daily 2-5 PM and 9 PM to close. Select taps, including PBR, Phillips and Lighthouse.</li>
+<li><strong><a href="/kelowna/venues/38">Whiski-Jack's Pub</a> (2442 Drought Rd, West Kelowna)</strong>: $5.00 for 16 oz, about 31 cents an ounce. Daily 2-5 PM and 8 PM to close. House draft and a winter ale.</li>
+<li><strong><a href="/kelowna/venues/39">Turtle Jack's</a> (2569 Dobbin Rd, West Kelowna)</strong>: $6.00 for 18 oz, about 33 cents an ounce. Mondays. Molson Canadian or Coors Light, participating locations.</li>
+<li><strong><a href="/kelowna/venues/40">Sammy J's</a> (525 Highway 97, West Kelowna)</strong>: $6.00 for 18 oz, about 33 cents an ounce. Every day 3-6 PM and 9 PM to close. Sammy's Lager, dine-in. A 14 oz sleeve is $5.</li>
+</ul>
+<h2>Where to drink late</h2>
+<p>Late windows are where a lot of these deals hide. Whiski-Jack's starts again at 8 PM. <a href="/kelowna/venues/45">Turtle Bay Pub</a>, <a href="/kelowna/venues/12">Cactus Club</a>, <a href="/kelowna/venues/40">Sammy J's</a>, <a href="/kelowna/venues/3">Earls</a> and <a href="/kelowna/venues/135">The Canadian Brewhouse</a> run a second window from 9 PM to close. <a href="/kelowna/venues/33">Erica Jane</a> does $6 pints from 9 to 11 PM Sunday to Wednesday. <a href="/kelowna/venues/150">Pretty Not Bad</a> has a 10-11 PM hour. <a href="/kelowna/venues/35">Leopold's</a> lists a $5 Leo's Lager from 11 PM to close every night; that page does not give a glass size.</p>
+<h2>All day Monday and Sunday</h2>
+<p>Monday is the easiest day. Erica Jane and Leopold's run their happy hour all day, Turtle Jack's pours 18 oz for $6, <a href="/kelowna/venues/9130">DunnEnzies in the Mission</a> takes $1 off pints all day, and <a href="/kelowna/venues/9129">Curious Cafe</a> takes $2 off all taps all day. On Sunday, Pretty Not Bad keeps its $3.88 house beer going all day. See <a href="/kelowna/monday">today's Monday list</a> and <a href="/kelowna/sunday">Sunday list</a>.</p>
+<h2>Deals that do not list a glass size</h2>
+<p>These have a price but no size, so we left them out of the comparison.</p>
+<ul>
+<li><a href="/kelowna/venues/31">BNA Brewing</a> (1250 Ellis St): $5.49 BNA Lite or XPA and $5.99 for other BNA beers, daily 4-6 PM.</li>
+<li><a href="/kelowna/venues/9138">Bernie's Supper Club</a> (353 Bernard Ave): $5 happy hour beers, daily 4-6 PM.</li>
+<li><a href="/kelowna/venues/9087">Neighbour's Pub</a> (3099 Shannon Lake Rd): $6 draft, 2-5 PM.</li>
+<li><a href="/kelowna/venues/330">Brandt's Creek Pub</a> (435 Glenmore Rd): $6 house brew sleeves on Tuesday, Thursday and Friday.</li>
+</ul>
+<h2>Money off instead of a set price</h2>
+<ul>
+<li><a href="/kelowna/venues/9130">DunnEnzies Mission</a> (4638 Lakeshore Rd): $1 off pints, daily 3-5 PM.</li>
+<li><a href="/kelowna/venues/9129">Curious Cafe</a> (1423 Ellis St): $2 off taps, Tuesday to Saturday 2-5 PM.</li>
+<li><a href="/kelowna/venues/338">Kelowna Beer Institute</a> (1346 Water St): $2 off craft beer, Monday to Friday 3-6 PM and 9-11 PM.</li>
+</ul>
+<h2>The legal floor, and what you pay at the till</h2>
+<p>For draught servings under 50 oz, licensed venues cannot charge less than 25 cents an ounce before tax. That works out to $3 for a 12 oz sleeve and $5 for a 20 oz pint. The source is the province's <a href="https://www2.gov.bc.ca/assets/gov/employment-business-and-economic-development/business-management/liquor-regulation-licensing/guides-and-manuals/foodprimary-handbook.pdf">food primary licence handbook</a>, May 2026. The cheapest deal above, at about 27 cents, sits close to that line.</p>
+<p>Tax comes on top. Liquor carries <a href="https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst/publications/food-beverage-service-providers-retail-liquor-sellers">10% provincial sales tax</a> plus 5% GST, so a $5 beer costs $5.75 before any tip.</p>
+<h2>Same $5, different glass</h2>
+<table><thead><tr><th>Glass for $5</th><th>Per ounce</th></tr></thead><tbody>
+<tr><td>12 oz</td><td>42 cents</td></tr><tr><td>14 oz</td><td>36 cents</td></tr><tr><td>16 oz</td><td>31 cents</td></tr><tr><td>18 oz</td><td>28 cents</td></tr><tr><td>20 oz</td><td>25 cents, the legal floor</td></tr></tbody></table>
+<p>Ask what size the glass is before you order. "Sleeve" and "pint" do not mean the same amount everywhere.</p>
+<h2>How we checked</h2>
+<p>Each price was read from the venue's or chain's own page on December 14, 2026. This is a selection, not every bar in Kelowna: places that publish no price are not here, and a menu at the bar can be newer than the website. Per-ounce figures use the 28.4 ml ounce in the provincial handbook.</p>
+<h2>Questions people ask</h2>
+<h3>Where is the cheapest beer in Kelowna?</h3>
+<p>By the ounce, the lowest we found is Original Joe's blonde lager or red ale at $3.75 for 14 oz, about 27 cents, during Power Hour from 4-5 PM and 8-9 PM. Both the Pandosy Street and West Kelowna locations list it, dine-in.</p>
+<h3>Where can I get a 20 oz pint deal in Kelowna?</h3>
+<p>Erica Jane lists $6 house pints all day Monday, 2-5 PM daily and 9-11 PM Sunday to Wednesday. Leopold's lists a 20 oz Leo's Lager at $7 all day Monday and 2-5 PM daily.</p>
+<h3>What is the minimum price of a pint in BC?</h3>
+<p>$5 before tax for a 20 oz draught pint, and $3 for a 12 oz sleeve. The province sets a floor of 25 cents an ounce for draught servings under 50 oz.</p>
+<h3>Is there a late night happy hour in Kelowna?</h3>
+<p>Yes. Turtle Bay Pub, Cactus Club, Sammy J's, Earls and The Canadian Brewhouse list a window from 9 PM to close. Whiski-Jack's starts at 8 PM, and Leopold's has a $5 lager from 11 PM.</p>
+<h3>Which beer deals run on Monday?</h3>
+<p>Erica Jane and Leopold's run happy hour all day Monday. Turtle Jack's in West Kelowna pours 18 oz for $6, and DunnEnzies Mission takes $1 off pints all day.</p>
+<h3>How current are these prices?</h3>
+<p>We read each venue's own page on December 14, 2026. Prices change, so confirm before you go and check the live Kelowna page for today.</p>
+<p>More deals: <a href="/kelowna">today in Kelowna</a>, the <a href="/kelowna/blog/happy-hours-kelowna-2026">Kelowna happy hour guide</a>, <a href="/kelowna/blog/best-wing-nights-kelowna">wing nights by day</a>, <a href="/kelowna/friday">Friday</a>. Own a venue with a different price? <a href="/kelowna/submit">Tell us</a>.</p>
 `,
   },
 ];
