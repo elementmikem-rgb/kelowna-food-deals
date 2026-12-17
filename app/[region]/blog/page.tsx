@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getBlogPostsForRegion } from "@/lib/blog-data";
+import { getBlogPostsForRegion, hasOwnBlogPosts } from "@/lib/blog-data";
+import { NOINDEX_FOLLOW } from "@/lib/index-policy";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getCurrentRegion, getRegionBySlug } from "@/lib/regions";
@@ -30,15 +31,17 @@ export async function generateMetadata({
   const region = await getRegionBySlug(slug);
   if (!region) return {};
   const lang = region.language as Language;
+  const ownGuides = hasOwnBlogPosts(region.slug);
   return {
     title: "Blog",
     description: blogIndexDescription(region.brandName, lang),
+    // A region with no guide of its own lists only the site-wide post, whose canonical copy is under
+    // Kelowna: a near-empty page. It stays live and followed, and is left out of the sitemap too.
+    robots: ownGuides ? undefined : NOINDEX_FOLLOW,
     alternates: {
       canonical: `/${region.slug}/blog`,
       // Only regions with their own guides have a feed.
-      types: getBlogPostsForRegion(region.slug).some((p) => p.regions?.includes(region.slug))
-        ? { "application/rss+xml": `/${region.slug}/blog/feed.xml` }
-        : undefined,
+      types: ownGuides ? { "application/rss+xml": `/${region.slug}/blog/feed.xml` } : undefined,
     },
   };
 }

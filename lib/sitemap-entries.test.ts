@@ -39,4 +39,13 @@ describe("regionPageEntries", () => {
   it("lists only the region home and the blog index under the lean policy", () => {
     expect(urls(regionPageEntries({ ...base, lean: true }))).toEqual(["/halifax", "/halifax/blog"]);
   });
+
+  it("leaves the blog index out when it is noindex because the region has no guide of its own", () => {
+    expect(urls(regionPageEntries({ ...base, lean: true, blogIndexIndexable: false }))).toEqual(["/halifax"]);
+    expect(urls(regionPageEntries({ ...base, blogIndexIndexable: false }))).not.toContain("/halifax/blog");
+  });
+
+  it("lists the blog index unless told otherwise", () => {
+    expect(urls(regionPageEntries(base))).toContain("/halifax/blog");
+  });
 });

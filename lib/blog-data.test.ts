@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getBlogPost, getBlogPostsForRegion, blogCanonicalPath, isCanonicalBlogCopy } from "./blog-data";
+import { getBlogPost, getBlogPostsForRegion, blogCanonicalPath, isCanonicalBlogCopy, hasOwnBlogPosts } from "./blog-data";
 import { buildBlogJsonLd } from "./blog-schema";
 
 describe("blogCanonicalPath (one copy of a site-wide post for Google, 2026-11-28)", () => {
@@ -72,5 +72,20 @@ describe("getBlogPostsForRegion", () => {
   it("includes region-agnostic posts in every region's listing", () => {
     expect(getBlogPostsForRegion("red-deer").some((p) => p.slug === "how-we-verify-every-special")).toBe(true);
     expect(getBlogPostsForRegion("kelowna").some((p) => p.slug === "how-we-verify-every-special")).toBe(true);
+  });
+});
+
+describe("hasOwnBlogPosts (a blog index worth indexing, 2026-12-17)", () => {
+  it("is true for a region with a guide written for it", () => {
+    expect(hasOwnBlogPosts("kelowna")).toBe(true);
+  });
+
+  it("is false for a region that only shows the site-wide post", () => {
+    expect(getBlogPostsForRegion("sherwood-park").map((p) => p.slug)).toEqual(["how-we-verify-every-special"]);
+    expect(hasOwnBlogPosts("sherwood-park")).toBe(false);
+  });
+
+  it("is false for a region the blog has never heard of", () => {
+    expect(hasOwnBlogPosts("not-a-region")).toBe(false);
   });
 });

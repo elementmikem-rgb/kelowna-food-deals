@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db, regions } from "@/db";
 import { eq } from "drizzle-orm";
-import { getBlogPostsForRegion, blogLastModified, isCanonicalBlogCopy } from "@/lib/blog-data";
+import { getBlogPostsForRegion, blogLastModified, isCanonicalBlogCopy, hasOwnBlogPosts } from "@/lib/blog-data";
 import {
   getLandingPageCountsByRegion,
   isEmptyCategoryPage,
@@ -69,6 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           .map(([slug]) => slug),
         small: isSmallRegion(liveVenues.length),
         lean: LEAN_INDEX,
+        blogIndexIndexable: hasOwnBlogPosts(region.slug),
       }),
     );
 

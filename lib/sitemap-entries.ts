@@ -14,9 +14,12 @@ export function regionPageEntries(input: {
   small: boolean; // lib/region-size.ts
   // lib/index-policy.ts: when on, only the region home and the blog index are listed.
   lean?: boolean;
+  // lib/blog-data.ts hasOwnBlogPosts: a blog index with no guide of its own is noindex, so unlisted.
+  blogIndexIndexable?: boolean;
 }): MetadataRoute.Sitemap {
   const { baseUrl, small } = input;
   const lean = input.lean ?? false;
+  const blogIndex = input.blogIndexIndexable ?? true;
   const page = (path: string, changeFrequency: "hourly" | "daily" | "weekly", priority: number) => ({
     url: `${baseUrl}${path}`,
     changeFrequency,
@@ -26,7 +29,7 @@ export function regionPageEntries(input: {
   if (lean) {
     return [
       page("", "hourly", 1),
-      page("/blog", "weekly", 0.5),
+      ...(blogIndex ? [page("/blog", "weekly", 0.5)] : []),
     ];
   }
 
@@ -42,7 +45,7 @@ export function regionPageEntries(input: {
     // Per-event-type pages (e.g. /kelowna/events/trivia).
     ...input.eventTypeSlugs.map((s) => page(`/events/${s}`, "daily", 0.7)),
     page("/monthly", "daily", 0.5),
-    page("/blog", "weekly", 0.5),
+    ...(blogIndex ? [page("/blog", "weekly", 0.5)] : []),
     // Not listed: /archive, /submit, /advertise and /privacy are all noindex.
   ];
 }

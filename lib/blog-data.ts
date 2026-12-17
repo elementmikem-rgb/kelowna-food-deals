@@ -2848,3 +2848,10 @@ export function blogLastModified(post: BlogPost): Date {
 export function getBlogPostsForRegion(regionSlug: string): BlogPost[] {
   return BLOG_POSTS.filter((p) => isVisibleInRegion(p, regionSlug));
 }
+
+// Whether a guide was written for this region. A region without one lists only the site-wide post,
+// whose canonical copy lives under Kelowna, so its /blog index is a near-empty page: it is served
+// noindex and left out of the sitemap (2026-12-17). It also decides which regions get an RSS feed.
+export function hasOwnBlogPosts(regionSlug: string): boolean {
+  return BLOG_POSTS.some((p) => p.regions?.includes(regionSlug));
+}
