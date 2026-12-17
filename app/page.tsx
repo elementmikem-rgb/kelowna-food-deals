@@ -1,6 +1,7 @@
 import { db, regions, provinces, specials, venues } from "@/db";
 import { eq, asc, and, isNull, isNotNull, sql } from "drizzle-orm";
 import CityFinder from "@/components/CityFinder";
+import { buildSiteHomeJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +78,12 @@ export default async function CityPickerPage() {
 
   return (
     <div className="flex flex-col flex-1 items-center px-4 py-14 sm:py-20 gap-10 text-center">
+      <script
+        type="application/ld+json"
+        // Static markup built from our own constants, never from request input; "<" is escaped.
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildSiteHomeJsonLd()).replace(/</g, "\\u003c") }}
+      />
       <div className="flex flex-col gap-3 max-w-md">
         <h1 className="font-display text-4xl sm:text-5xl text-foreground">
           <span className="hand-underline">Todays</span>Tab

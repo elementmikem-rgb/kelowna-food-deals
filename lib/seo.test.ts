@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSpecialsJsonLd, buildEventsJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildWebsiteJsonLd } from "./seo";
+import { buildSpecialsJsonLd, buildEventsJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, buildWebsiteJsonLd, buildSiteHomeJsonLd } from "./seo";
 import type { SpecialWithVenue } from "./data";
 import type { EventWithVenue } from "./events-data";
 
@@ -317,5 +317,30 @@ describe("buildWebsiteJsonLd", () => {
     })["@graph"];
     expect(org).not.toHaveProperty("sameAs");
     expect(org).not.toHaveProperty("contactPoint");
+  });
+});
+
+describe("buildSiteHomeJsonLd (the todaystab.com home page, 2026-12-17)", () => {
+  it("names the site itself, not a city, and sits at the site root", () => {
+    const [website, org] = buildSiteHomeJsonLd("https://todaystab.com")["@graph"];
+    expect(website).toEqual({
+      "@type": "WebSite",
+      "@id": "https://todaystab.com/#website",
+      url: "https://todaystab.com",
+      name: "TodaysTab",
+      publisher: { "@id": "https://todaystab.com/#organization" },
+    });
+    expect(org).toMatchObject({
+      "@type": "Organization",
+      "@id": "https://todaystab.com/#organization",
+      name: "TodaysTab",
+      url: "https://todaystab.com",
+      logo: "https://todaystab.com/icons/icon-192.png",
+    });
+  });
+
+  it("does not reuse a region's node ids, so the two never merge into one entity", () => {
+    const home = JSON.stringify(buildSiteHomeJsonLd("https://todaystab.com"));
+    expect(home).not.toContain("/kelowna");
   });
 });

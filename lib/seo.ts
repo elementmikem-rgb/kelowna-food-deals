@@ -254,3 +254,10 @@ export function buildWebsiteJsonLd(siteUrl: string, brandName: string, logoUrl: 
   ];
   return { "@context": "https://schema.org", "@graph": graph };
 }
+
+// The todaystab.com home page (the city picker) had no structured data at all. It is the site's
+// own identity, so it names "TodaysTab" at the site root; each region keeps its own brand and
+// @ids under /{region}/ (buildWebsiteJsonLd above), so the two never merge into one entity.
+export function buildSiteHomeJsonLd(siteUrl: string = SITE_URL) {
+  return buildWebsiteJsonLd(siteUrl, "TodaysTab", `${siteUrl}/icons/icon-192.png`);
+}
