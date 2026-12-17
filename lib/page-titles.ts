@@ -15,6 +15,15 @@ export function regionHomeTitle(brandName: string, language: string): string {
   return `${areaNameFromBrand(brandName)} Deals Today -- Happy Hours & Food Specials`;
 }
 
+// Blog index snippet (/{region}/blog). The English line used to say "Kelowna" for every region.
+// French regions keep one shared line: the wording needs a proper French review.
+export function blogIndexDescription(brandName: string, language: string): string {
+  if (language === "fr") {
+    return "Guides sur les spéciaux repas et boissons, les heures d'apéro et les soirées thématiques -- vérifiés sur place, pas du contenu générique.";
+  }
+  return `Guides to ${areaNameFromBrand(brandName)} food and drink specials, happy hours, and wing nights -- grounded in what we've actually verified, not generic filler.`;
+}
+
 // "Happy Hour & Menu" is only promised when the venue really has specials or menu items.
 // Returns { absolute } for English so the region's "%s -- Brand" template is bypassed.
 export function venueTitle(opts: {

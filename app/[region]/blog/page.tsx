@@ -6,18 +6,15 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { getCurrentRegion, getRegionBySlug } from "@/lib/regions";
 import type { Language } from "@/lib/i18n";
 import { getEffectiveLanguage } from "@/lib/i18n";
+import { blogIndexDescription } from "@/lib/page-titles";
 
 const content = {
   en: {
-    metaDesc:
-      "Guides to Kelowna food and drink specials, happy hours, and wing nights -- grounded in what we've actually verified, not generic filler.",
     subtitle: "Guides to what's actually going on around town.",
     sponsored: "Sponsored",
     readMore: "Read more →",
   },
   fr: {
-    metaDesc:
-      "Guides sur les spéciaux repas et boissons, les heures d'apéro et les soirées thématiques -- vérifiés sur place, pas du contenu générique.",
     subtitle: "Guides sur ce qui se passe vraiment en ville.",
     sponsored: "Commandité",
     readMore: "Lire la suite →",
@@ -35,7 +32,7 @@ export async function generateMetadata({
   const lang = region.language as Language;
   return {
     title: "Blog",
-    description: content[lang].metaDesc,
+    description: blogIndexDescription(region.brandName, lang),
     alternates: {
       canonical: `/${region.slug}/blog`,
       // Only regions with their own guides have a feed.

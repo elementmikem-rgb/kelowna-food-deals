@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { areaNameFromBrand, dayPageTitle, regionHomeTitle, venueDescription, venueTitle } from "./page-titles";
+import { areaNameFromBrand, blogIndexDescription, dayPageTitle, regionHomeTitle, venueDescription, venueTitle } from "./page-titles";
 
 describe("areaNameFromBrand", () => {
   it("strips the English and French brand suffixes", () => {
@@ -26,6 +26,30 @@ describe("regionHomeTitle", () => {
 
   it("leaves French regions on their existing title", () => {
     expect(regionHomeTitle("Laval Bons Plans", "fr")).toBe("Laval Bons Plans -- Food & Drink Deals Today");
+  });
+});
+
+describe("blogIndexDescription", () => {
+  it("names the region's own area, never another city", () => {
+    const d = blogIndexDescription("Sherwood Park Food Deals", "en");
+    expect(d).toContain("Sherwood Park");
+    expect(d).not.toContain("Kelowna");
+  });
+
+  it("gives every English region a different description", () => {
+    expect(blogIndexDescription("Kelowna Food Deals", "en")).not.toBe(blogIndexDescription("Penticton Food Deals", "en"));
+  });
+
+  it("keeps Kelowna's description as it was", () => {
+    expect(blogIndexDescription("Kelowna Food Deals", "en")).toBe(
+      "Guides to Kelowna food and drink specials, happy hours, and wing nights -- grounded in what we've actually verified, not generic filler."
+    );
+  });
+
+  it("leaves French regions on their existing wording", () => {
+    expect(blogIndexDescription("Laval Bons Plans", "fr")).toBe(
+      "Guides sur les spéciaux repas et boissons, les heures d'apéro et les soirées thématiques -- vérifiés sur place, pas du contenu générique."
+    );
   });
 });
 
