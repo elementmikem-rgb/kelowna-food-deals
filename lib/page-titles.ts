@@ -81,3 +81,9 @@ export function venueDescription(opts: {
   }
   return generic;
 }
+
+// The todaystab.com home page (the city picker). Plain string, no city: it covers every region.
+export const SITE_HOME_TITLE = "Happy Hours & Food Specials Across Canada | TodaysTab";
+export const SITE_HOME_DESCRIPTION =
+  "Today's happy hours, wing nights and food and drink specials, taken from each venue's own website and checked regularly. Pick your city.";
+

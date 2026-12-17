@@ -3,6 +3,7 @@ import Script from "next/script";
 import localFont from "next/font/local";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { SITE_HOME_DESCRIPTION, SITE_HOME_TITLE } from "@/lib/page-titles";
 import { getPrimaryRegion, getCurrentOrPrimaryRegion } from "@/lib/regions";
 import "./globals.css";
 
@@ -45,8 +46,8 @@ export const metadata: Metadata = {
   // an ancestor template to a descendant's resolved title too, not just to
   // page-level strings. Only the region layout owns a template, for its own
   // subtree's plain-string page titles (Advertise, Archive, etc.).
-  title: "TodaysTab -- Local Food & Drink Deals",
-  description: "Real food and drink specials, checked regularly -- pick your city to see what's on today.",
+  title: SITE_HOME_TITLE,
+  description: SITE_HOME_DESCRIPTION,
   manifest: "/manifest.json",
   openGraph: { type: "website", locale: "en_CA", url: SITE_URL, siteName: "TodaysTab" },
   twitter: { card: "summary" },

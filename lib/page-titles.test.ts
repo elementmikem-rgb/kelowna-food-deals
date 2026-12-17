@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { areaNameFromBrand, blogIndexDescription, dayPageTitle, regionHomeTitle, venueDescription, venueTitle } from "./page-titles";
+import { SITE_HOME_DESCRIPTION, SITE_HOME_TITLE, areaNameFromBrand, blogIndexDescription, dayPageTitle, regionHomeTitle, venueDescription, venueTitle } from "./page-titles";
 
 describe("areaNameFromBrand", () => {
   it("strips the English and French brand suffixes", () => {
@@ -119,5 +119,23 @@ describe("venueDescription", () => {
     expect(venueDescription({ ...base, language: "fr", deals: [{ title: "X", priceCents: 500, dayLabel: "Lun" }] })).toBe(
       "Spéciaux repas et boissons, événements et informations pour Ask Pablo -- 269 Lawrence Ave, Kelowna, BC. Vérifiés, pas devinés."
     );
+  });
+});
+
+describe("site home page title and description (2026-12-17)", () => {
+  it("keeps the title and snippet inside what Google shows", () => {
+    expect(SITE_HOME_TITLE.length).toBeLessThanOrEqual(60);
+    expect(SITE_HOME_DESCRIPTION.length).toBeGreaterThanOrEqual(110);
+    expect(SITE_HOME_DESCRIPTION.length).toBeLessThanOrEqual(160);
+  });
+
+  it("says what the site lists and names the brand", () => {
+    expect(SITE_HOME_TITLE).toContain("TodaysTab");
+    expect(SITE_HOME_TITLE.toLowerCase()).toContain("happy hour");
+    expect(SITE_HOME_DESCRIPTION.toLowerCase()).toContain("happy hour");
+  });
+
+  it("names no single city, since the home page is the city picker", () => {
+    expect(`${SITE_HOME_TITLE} ${SITE_HOME_DESCRIPTION}`).not.toMatch(/Kelowna/);
   });
 });
