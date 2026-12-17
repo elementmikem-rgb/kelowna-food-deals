@@ -81,7 +81,6 @@ export default async function CityPickerPage() {
       <script
         type="application/ld+json"
         // Static markup built from our own constants, never from request input; "<" is escaped.
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildSiteHomeJsonLd()).replace(/</g, "\\u003c") }}
       />
       <div className="flex flex-col gap-3 max-w-md">
