@@ -58,6 +58,7 @@ export default async function Home() {
       <SiteHeader
         active="specials"
         subtitle={t(lang).verified.subtitle}
+        viewToggle
       />
 
       <HomeIntroCallout regionSlug={region.slug} lang={lang} />

@@ -65,6 +65,7 @@ export default async function EventsPage() {
         active="events"
         heading={`${areaName} Live Music & Events Tonight`}
         subtitle="Live music, trivia, and karaoke nights around town -- verified, not guessed."
+        viewToggle
       />
 
       <SubmitEventCTA regionSlug={region.slug} />

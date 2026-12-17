@@ -212,7 +212,7 @@ export default async function SlugPage({ params }: SlugPageProps) {
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
       />
-      <SiteHeader active="specials" heading={heading} subtitle={subtitle} />
+      <SiteHeader active="specials" heading={heading} subtitle={subtitle} viewToggle />
 
       {resolved.kind === "town" && (
         <p className="text-sm text-muted -mt-2">{townIntro(resolved.town, townVenueNames, region.brandName, lang)}</p>

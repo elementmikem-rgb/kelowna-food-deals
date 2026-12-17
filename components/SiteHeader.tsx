@@ -6,12 +6,14 @@ import { SavedVenuesLink } from "./SavedVenuesLink";
 import { getCurrentRegion } from "@/lib/regions";
 import { t, getEffectiveLanguage } from "@/lib/i18n";
 import { LanguageToggle } from "./LanguageToggle";
+import { VIEW_TOGGLE_SLOT_ID, viewToggleSlotClass } from "@/lib/view-toggle-slot";
 
 export async function SiteHeader({
   active,
   subtitle,
   brandIsHeading = true,
   heading,
+  viewToggle = false,
 }: {
   active: "specials" | "events" | "nightlife" | "monthly" | "blog" | "saved";
   subtitle: string;
@@ -21,6 +23,8 @@ export async function SiteHeader({
   // Overrides the brand text inside the H1 so each page's heading can carry its
   // own keyword intent instead of every page sharing the literal brand name.
   heading?: string;
+  // True on pages whose board renders a List/Map toggle: the slot then reserves its space up front.
+  viewToggle?: boolean;
 }) {
   const region = await getCurrentRegion();
   const lang = await getEffectiveLanguage(region);
@@ -87,7 +91,7 @@ export async function SiteHeader({
           <SavedVenuesLink regionSlug={region.slug} lang={lang} />
           <SiteNav active={active} />
           {/* Filled by ViewToggle (List/Map) on pages that have a board. */}
-          <div id="view-toggle-slot" className="empty:hidden" />
+          <div id={VIEW_TOGGLE_SLOT_ID} className={viewToggleSlotClass(viewToggle)} />
           <ShareButton
             title={region.brandName}
             text={`Verified food & drink specials happening today around ${firstWord}:`}
