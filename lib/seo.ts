@@ -97,7 +97,7 @@ export function buildEventsJsonLd(
   const todayISO = regionTodayISODate(timezone, now);
   const todayDow = todayDowInRegion(timezone, now);
 
-  const upcoming = events.filter((e) => !isStale(e.lastVerifiedAt));
+  const upcoming = events.filter((e) => !isStale(e.lastVerifiedAt, now));
   const listed = upcoming.slice(0, MAX_JSONLD_ITEMS);
 
   return {
