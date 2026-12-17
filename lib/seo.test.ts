@@ -131,7 +131,10 @@ describe("buildEventsJsonLd", () => {
       "Kelowna Food Deals",
       "America/Vancouver",
       "BC",
-      "kelowna"
+      "kelowna",
+      // Fixed clock: the fixture is verified 2026-10-01, and the real clock would call it stale
+      // (it did from late November, which is what broke this test).
+      new Date("2026-10-02T00:00:00Z")
     );
     expect(withCover.itemListElement[0]!.item.offers).toEqual({
       "@type": "Offer",
