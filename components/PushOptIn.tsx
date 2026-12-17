@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PUSH_OPTIN_CLASS } from "@/lib/push-optin-style";
 import { pushSupported, subscribeToPush, getExistingPushSubscription } from "@/lib/push-client";
 
 // Re-shown after this long if dismissed without subscribing -- same reasoning as
@@ -72,7 +73,7 @@ export function PushOptIn({ regionId }: { regionId: number }) {
   if (!visible) return null;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-3 flex items-center gap-3">
+    <div className={PUSH_OPTIN_CLASS}>
       <div className="flex-1 min-w-0">
         <p className="text-sm text-foreground/90">
           Get notified when a flash deal drops nearby -- no spam, just the urgent ones.
