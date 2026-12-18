@@ -8,6 +8,6 @@ export interface OrgProfile {
 }
 
 export const ORG_PROFILE: OrgProfile = {
-  sameAs: [],
+  sameAs: ["https://www.facebook.com/profile.php?id=61597835636032"],
   contactEmail: null,
 };

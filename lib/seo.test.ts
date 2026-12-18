@@ -301,6 +301,7 @@ describe("buildWebsiteJsonLd", () => {
       name: "Kelowna Food Deals",
       url: "https://todaystab.com/kelowna",
       logo: "https://todaystab.com/icons/icon-192.png",
+      sameAs: ["https://www.facebook.com/profile.php?id=61597835636032"],
     });
   });
 
